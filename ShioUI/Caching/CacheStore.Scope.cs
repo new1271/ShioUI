@@ -25,7 +25,7 @@ partial class CacheStore<T>
         public readonly ulong Timestamp
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
-            get => _node!.Timestamp; // throws NRE here if disposed
+            get => _node!.Version; // throws NRE here if disposed
         }
 
         public readonly T this[int index]

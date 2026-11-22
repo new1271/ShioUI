@@ -9,6 +9,19 @@ using RiceTea.Core.Helpers;
 
 namespace ShioUI.Caching;
 
+public static partial class CacheStore
+{
+    public static unsafe CacheStore<T> Create<T, TEnumerable>(TEnumerable enumerable) where T : class where TEnumerable : IEnumerable<T>
+        => new CacheStore<T>(new EnumerableWrapperObject<T, TEnumerable>(enumerable),
+            &EnumerableWrapperObject<T, TEnumerable>.CreateSnapshot,
+            &EnumerableWrapperObject<T, TEnumerable>.RemoveSnapshot);
+
+    public static unsafe CacheStore<T> Create<T, TEnumerable>(ArrayPool<T> pool, TEnumerable enumerable) where T : class where TEnumerable : IEnumerable<T>
+        => new CacheStore<T>(new EnumerableWrapperObject<T, TEnumerable>(pool, enumerable),
+            &EnumerableWrapperObject<T, TEnumerable>.CreateSnapshot,
+            &EnumerableWrapperObject<T, TEnumerable>.RemoveSnapshot);
+}
+
 public sealed unsafe partial class CacheStore<T> : IDisposable
 {
     private static readonly Pool<Node> _snapshotPool = new(initialLength: 32);
@@ -20,7 +33,7 @@ public sealed unsafe partial class CacheStore<T> : IDisposable
     private readonly delegate* managed<object?, in Body, void> _removeSnapshotFunc;
 
     private Node? _lastSnapshot;
-    private ulong _lastTimestamp;
+    private ulong _lastVersion;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public CacheStore(object? owner,
@@ -33,11 +46,11 @@ public sealed unsafe partial class CacheStore<T> : IDisposable
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void UpdateTimestamp(ulong timestamp)
+    public void Update(ulong version)
     {
         lock (_syncLock)
         {
-            if (Cells.Exchange(ref _lastTimestamp, timestamp) == timestamp)
+            if (Cells.Exchange(ref _lastVersion, version) == version)
                 return;
             Node? lastSnapshot = Cells.Exchange(ref _lastSnapshot, null);
             if (lastSnapshot is not null)
@@ -103,13 +116,13 @@ public sealed unsafe partial class CacheStore<T> : IDisposable
         Create:
             snapshot = _snapshotPool.Rent();
 
-            ulong timestamp = Atomics.Read(ref _lastTimestamp);
+            ulong version = Atomics.Read(ref _lastVersion);
             snapshot.Body = _createSnapshotFunc(_owner);
 
             snapshot.AddRef();
-            snapshot.Timestamp = timestamp;
+            snapshot.Version = version;
             snapshot.Owner = this;
-            _snapshotDict[timestamp] = snapshot;
+            _snapshotDict[version] = snapshot;
             return snapshot;
         }
     }
@@ -125,7 +138,7 @@ public sealed unsafe partial class CacheStore<T> : IDisposable
             lock (_syncLock)
             {
                 DebugHelper.ThrowIf(ReferenceEquals(Atomics.Read(ref _lastSnapshot), node));
-                ((ICollection<KeyValuePair<ulong, Node>>)_snapshotDict).Remove(KeyValuePair.Create(node.Timestamp, node));
+                ((ICollection<KeyValuePair<ulong, Node>>)_snapshotDict).Remove(KeyValuePair.Create(node.Version, node));
             }
             _removeSnapshotFunc(_owner, node.Body);
             node.CleanUp();

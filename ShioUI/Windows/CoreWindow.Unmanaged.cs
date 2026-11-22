@@ -706,14 +706,14 @@ unsafe partial class CoreWindow
         filters.Remove(filter);
         filters.Add(filter);
 
-        _windowMessageFilterStore.UpdateTimestamp(Atomics.Increment(ref _windowMessageFiltersUpdateCounter));
+        _windowMessageFilterStore.Update(Atomics.Increment(ref _windowMessageFiltersUpdateCounter));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveMessageFilter(IWindowMessageFilter filter)
     {
         _windowMessageFilters.Remove(filter);
-        _windowMessageFilterStore.UpdateTimestamp(Atomics.Increment(ref _windowMessageFiltersUpdateCounter));
+        _windowMessageFilterStore.Update(Atomics.Increment(ref _windowMessageFiltersUpdateCounter));
     }
     #endregion
 

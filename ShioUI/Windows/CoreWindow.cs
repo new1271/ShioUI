@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 
 using RiceTea.Core;
+using RiceTea.Core.Buffers;
 using RiceTea.Core.Collections;
 using RiceTea.Core.Helpers;
 
@@ -22,7 +23,7 @@ public abstract partial class CoreWindow : NativeWindow
         _parent = null;
         _activeElementsCacheStore = new(this, &CreateSnapshotForActiveElements, &DropSnapshot);
         _elementsCacheStore = new(this, &CreateSnapshotForElements, &DropSnapshot);
-        _windowMessageFilterStore = new(this, &CreateSnapshotForWindowMessageFilter, &DropSnapshot);
+        _windowMessageFilterStore = CacheStore.Create(ArrayPool<IWindowMessageFilter>.Shared, _windowMessageFilters);
 
         _graphicsDeviceProvider = deviceProvider;
         _windowMaterial = ShioSettings.WindowMaterial;
@@ -35,7 +36,7 @@ public abstract partial class CoreWindow : NativeWindow
         _parent = parent;
         _activeElementsCacheStore = new(this, &CreateSnapshotForActiveElements, &DropSnapshot);
         _elementsCacheStore = new(this, &CreateSnapshotForElements, &DropSnapshot);
-        _windowMessageFilterStore = new(this, &CreateSnapshotForWindowMessageFilter, &DropSnapshot);
+        _windowMessageFilterStore = CacheStore.Create(ArrayPool<IWindowMessageFilter>.Shared, _windowMessageFilters);
 
         SyncList<GCHandle, UnwrappableList<GCHandle>> windowList;
         if (parent is null)

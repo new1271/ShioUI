@@ -11,7 +11,7 @@ partial class CacheStore<T>
     {
         public CacheStore<T>? Owner;
         public Body Body;
-        public ulong Timestamp;
+        public ulong Version;
 
         private nuint _refCount;
         private nuint _barrier;
@@ -47,7 +47,7 @@ partial class CacheStore<T>
         {
             Owner = null;
             Body = default;
-            Timestamp = 0;
+            Version = 0;
         }
     }
 }

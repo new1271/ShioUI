@@ -201,9 +201,30 @@ public abstract partial class UIElement : RenderElement
         context.FillRectangle(RectF.FromXYWH(PointF.Empty, context.Size), backBrush);
     }
 
-    public virtual void OnLocationChanged() { }
+    private void OnLocationChanged_Internal()
+    {
+        lock (_syncLock)
+            OnLocationChanged();
+    }
 
-    public virtual void OnSizeChanged() { }
+    private void OnSizeChanged_Internal()
+    {
+        lock (_syncLock)
+            OnSizeChanged();
+    }
+
+    private void OnLocationAndSizeChanged_Internal()
+    {
+        lock (_syncLock)
+        {
+            OnLocationChanged();
+            OnSizeChanged();
+        }
+    }
+
+    public virtual void OnLocationChanged() => LocationChanged?.Invoke(this, EventArgs.Empty);
+
+    public virtual void OnSizeChanged() => SizeChanged?.Invoke(this, EventArgs.Empty);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ApplyTheme(IThemeResourceProvider provider)
@@ -264,9 +285,17 @@ public abstract partial class UIElement : RenderElement
             return;
         _bounds.Value = value;
         if (bounds.Location != value.Location)
-            OnLocationChanged();
-        if (bounds.Size != value.Size)
-            OnSizeChanged();
+        {
+            if (bounds.Size != value.Size)
+                OnLocationAndSizeChanged_Internal();
+            else
+                OnLocationChanged_Internal();
+        }
+        else
+        {
+            if (bounds.Size != value.Size)
+                OnSizeChanged_Internal();
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

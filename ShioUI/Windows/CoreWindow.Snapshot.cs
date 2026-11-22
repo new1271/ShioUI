@@ -11,7 +11,6 @@ namespace ShioUI.Windows;
 partial class CoreWindow
 {
     private static readonly ArrayPool<UIElement?> _elementArrayPool = ArrayPool<UIElement?>.Shared;
-    private static readonly ArrayPool<IWindowMessageFilter> _windowMessageFilterPool = ArrayPool<IWindowMessageFilter>.Shared;
 
     private readonly CacheStore<UIElement?> _activeElementsCacheStore, _elementsCacheStore;
     private readonly CacheStore<IWindowMessageFilter> _windowMessageFilterStore;
@@ -43,26 +42,9 @@ partial class CoreWindow
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static CacheStore<IWindowMessageFilter>.Body CreateSnapshotForWindowMessageFilter(object? owner)
-    {
-        DebugHelper.ThrowIf(owner is not CoreWindow);
-        CoreWindow _this = UnsafeHelper.As<CoreWindow>(owner);
-        ArrayPool<IWindowMessageFilter> pool = _windowMessageFilterPool;
-        (IWindowMessageFilter[] elements, int count) = pool.EnterRentScopeAndCapture(_this._windowMessageFilters);
-        return new(elements, count);
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
     private static void DropSnapshot(object? owner, in CacheStore<UIElement?>.Body body)
     {
         ArrayPool<UIElement?> pool = _elementArrayPool;
-        pool.Return(body.Array);
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void DropSnapshot(object? owner, in CacheStore<IWindowMessageFilter>.Body body)
-    {
-        ArrayPool<IWindowMessageFilter> pool = _windowMessageFilterPool;
         pool.Return(body.Array);
     }
 }

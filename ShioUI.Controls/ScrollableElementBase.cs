@@ -259,9 +259,17 @@ public abstract partial class ScrollableElementBase : UIElement,
         => UnsafeHelper.AddTypedOffset(ref UnsafeHelper.GetArrayDataReference(_brushes),
             (nuint)Brush.ScrollBarForeBrush + (state > ButtonTriState.Pressed ? (nuint)ButtonTriState.None : (nuint)state));
 
-    public override void OnSizeChanged() => Update(ScrollableElementUpdateFlags.RecalcLayout);
+    public override void OnSizeChanged()
+    {
+        base.OnSizeChanged();
+        Update(ScrollableElementUpdateFlags.RecalcLayout);
+    }
 
-    public override void OnLocationChanged() => Update(ScrollableElementUpdateFlags.RecalcLayout);
+    public override void OnLocationChanged()
+    {
+        base.OnLocationChanged();
+        Update(ScrollableElementUpdateFlags.RecalcLayout);
+    }
 
     private bool AdjustViewportPoint(Size surfaceSize, Size contentSize, ref Point viewportPoint)
     {

@@ -60,7 +60,7 @@ partial class UIElement
                 return;
 
             _bounds.Value = new(location: value, size: bounds.Size);
-            OnLocationChanged();
+            OnLocationChanged_Internal();
             AfterBoundsChanged();
         }
     }
@@ -79,7 +79,7 @@ partial class UIElement
                 return;
 
             _bounds.Value = new(location: bounds.Location, size: value);
-            OnSizeChanged();
+            OnSizeChanged_Internal();
             AfterBoundsChanged();
         }
     }
@@ -112,7 +112,7 @@ partial class UIElement
                 return;
 
             _bounds.Value = new(location: new(x: value, bounds.Y), size: bounds.Size);
-            OnLocationChanged();
+            OnLocationChanged_Internal();
             AfterBoundsChanged();
         }
     }
@@ -153,7 +153,7 @@ partial class UIElement
                 return;
 
             _bounds.Value = new(location: new(bounds.X, y: value), size: bounds.Size);
-            OnLocationChanged();
+            OnLocationChanged_Internal();
             AfterBoundsChanged();
         }
     }
@@ -200,7 +200,7 @@ partial class UIElement
                 ArgumentOutOfRangeException.Throw(nameof(value));
 
             _bounds.Value = new(location: bounds.Location, size: new(width: newWidth, height: bounds.Height));
-            OnSizeChanged();
+            OnSizeChanged_Internal();
             AfterBoundsChanged();
         }
     }
@@ -239,7 +239,7 @@ partial class UIElement
                 ArgumentOutOfRangeException.Throw(nameof(value));
 
             _bounds.Value = new(location: bounds.Location, size: new(width: bounds.Width, height: newHeight));
-            OnSizeChanged();
+            OnSizeChanged_Internal();
             AfterBoundsChanged();
         }
     }
@@ -272,7 +272,7 @@ partial class UIElement
                 return;
 
             _bounds.Value = new(location: bounds.Location, size: new(width: value, height: bounds.Height));
-            OnSizeChanged();
+            OnSizeChanged_Internal();
             AfterBoundsChanged();
         }
     }
@@ -305,7 +305,7 @@ partial class UIElement
                 return;
 
             _bounds.Value = new(location: bounds.Location, size: new(width: bounds.Width, height: value));
-            OnSizeChanged();
+            OnSizeChanged_Internal();
             AfterBoundsChanged();
         }
     }

@@ -48,12 +48,12 @@ public static class GraphicsUtils
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static RectF RoundRectangleF(in RectF rawRect)
-        => new RectF(MathF.Round(rawRect.Left, MidpointRounding.AwayFromZero), MathF.Round(rawRect.Top, MidpointRounding.AwayFromZero), 
+        => new RectF(MathF.Round(rawRect.Left, MidpointRounding.AwayFromZero), MathF.Round(rawRect.Top, MidpointRounding.AwayFromZero),
             MathF.Round(rawRect.Right, MidpointRounding.AwayFromZero), MathF.Round(rawRect.Bottom, MidpointRounding.AwayFromZero));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static RectF RoundRectangleF(in RectangleF rawRect)
-        => new RectF(MathF.Round(rawRect.Left, MidpointRounding.AwayFromZero), MathF.Round(rawRect.Top, MidpointRounding.AwayFromZero), 
+        => new RectF(MathF.Round(rawRect.Left, MidpointRounding.AwayFromZero), MathF.Round(rawRect.Top, MidpointRounding.AwayFromZero),
             MathF.Round(rawRect.Right, MidpointRounding.AwayFromZero), MathF.Round(rawRect.Bottom, MidpointRounding.AwayFromZero));
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -79,32 +79,32 @@ public static class GraphicsUtils
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Point ScalingPoint(Point original, Vector2 scaleFactor) 
+    public static Point ScalingPoint(Point original, Vector2 scaleFactor)
         => new Point(
             MathI.Round(original.X * scaleFactor.X, MidpointRounding.AwayFromZero),
             MathI.Round(original.Y * scaleFactor.Y, MidpointRounding.AwayFromZero)
             );
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static PointF ScalingPoint(PointF original, Vector2 scaleFactor) 
+    public static PointF ScalingPoint(PointF original, Vector2 scaleFactor)
         => new PointF(original.X * scaleFactor.X, original.Y * scaleFactor.Y);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Point ScalingPointAndConvert(PointF original, Vector2 scaleFactor) 
+    public static Point ScalingPointAndConvert(PointF original, Vector2 scaleFactor)
         => new Point(
             MathI.Round(original.X * scaleFactor.X, MidpointRounding.AwayFromZero),
             MathI.Round(original.Y * scaleFactor.Y, MidpointRounding.AwayFromZero)
             );
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static Size ScalingSizeAndConvert(SizeF original, Vector2 scaleFactor) 
+    public static Size ScalingSizeAndConvert(SizeF original, Vector2 scaleFactor)
         => new Size(
             MathI.Round(original.Width * scaleFactor.X, MidpointRounding.AwayFromZero),
             MathI.Round(original.Height * scaleFactor.Y, MidpointRounding.AwayFromZero)
             );
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static PointF ScalingPointAndConvert(Point original, Vector2 scaleFactor) 
+    public static PointF ScalingPointAndConvert(Point original, Vector2 scaleFactor)
         => new PointF(original.X * scaleFactor.X, original.Y * scaleFactor.Y);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -258,6 +258,28 @@ public static class GraphicsUtils
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static DWriteTextLayout CreateCustomTextLayout(char character, DWriteTextFormat format, float extraWidth, float itemHeight)
+    {
+        DWriteTextLayout layout = SharedResources.DWriteFactory.CreateTextLayout(character, format, float.PositiveInfinity, itemHeight);
+        DWriteTextMetrics metrics = layout.GetMetrics();
+        layout.MaxWidth = MathF.Ceiling(metrics.Width + extraWidth);
+        if (float.IsInfinity(itemHeight))
+            layout.MaxHeight = metrics.Height;
+        return layout;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static DWriteTextLayout CreateCustomTextLayout(char character, DWriteTextFormat format, float itemHeight)
+    {
+        DWriteTextLayout layout = SharedResources.DWriteFactory.CreateTextLayout(character, format, float.PositiveInfinity, itemHeight);
+        DWriteTextMetrics metrics = layout.GetMetrics();
+        layout.MaxWidth = MathF.Ceiling(metrics.Width);
+        if (float.IsInfinity(itemHeight))
+            layout.MaxHeight = metrics.Height;
+        return layout;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DWriteTextLayout CreateCustomTextLayout(string text, DWriteTextFormat format, float extraWidth, float itemHeight)
     {
         DWriteTextLayout layout = SharedResources.DWriteFactory.CreateTextLayout(text, format, float.PositiveInfinity, itemHeight);
@@ -272,6 +294,28 @@ public static class GraphicsUtils
     public static DWriteTextLayout CreateCustomTextLayout(string text, DWriteTextFormat format, float itemHeight)
     {
         DWriteTextLayout layout = SharedResources.DWriteFactory.CreateTextLayout(text, format, float.PositiveInfinity, itemHeight);
+        DWriteTextMetrics metrics = layout.GetMetrics();
+        layout.MaxWidth = MathF.Ceiling(metrics.Width);
+        if (float.IsInfinity(itemHeight))
+            layout.MaxHeight = metrics.Height;
+        return layout;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe DWriteTextLayout CreateCustomTextLayout(char* text, uint length, DWriteTextFormat format, float extraWidth, float itemHeight)
+    {
+        DWriteTextLayout layout = SharedResources.DWriteFactory.CreateTextLayout(text, length, format, float.PositiveInfinity, itemHeight);
+        DWriteTextMetrics metrics = layout.GetMetrics();
+        layout.MaxWidth = MathF.Ceiling(metrics.Width + extraWidth);
+        if (float.IsInfinity(itemHeight))
+            layout.MaxHeight = metrics.Height;
+        return layout;
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static unsafe DWriteTextLayout CreateCustomTextLayout(char* text, uint length, DWriteTextFormat format, float itemHeight)
+    {
+        DWriteTextLayout layout = SharedResources.DWriteFactory.CreateTextLayout(text, length, format, float.PositiveInfinity, itemHeight);
         DWriteTextMetrics metrics = layout.GetMetrics();
         layout.MaxWidth = MathF.Ceiling(metrics.Width);
         if (float.IsInfinity(itemHeight))

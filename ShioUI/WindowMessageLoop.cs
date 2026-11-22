@@ -29,9 +29,8 @@ public static unsafe partial class WindowMessageLoop
         CoreWindow.DisposeAndClearAllWindows();
         User32.PostQuitMessage(exitCode);
     };
-    private static readonly ArrayPool<IWindowMessageFilter> _windowMessageFilterPool = ArrayPool<IWindowMessageFilter>.Shared;
-    private static readonly CacheStore<IWindowMessageFilter> _windowMessageFilterStore = new(null, &CreateSnapshotForWindowMessageFilter, &DropSnapshot);
     private static readonly SyncList<IWindowMessageFilter, UnwrappableList<IWindowMessageFilter>> _windowMessageFilters = new(new());
+    private static readonly CacheStore<IWindowMessageFilter> _windowMessageFilterStore = CacheStore.Create(ArrayPool<IWindowMessageFilter>.Shared, _windowMessageFilters);
 
     private static NativeWindow? _mainWindow;
     private static ulong _windowMessageFiltersUpdateCounter;
@@ -289,29 +288,14 @@ public static unsafe partial class WindowMessageLoop
         filters.Remove(filter);
         filters.Add(filter);
 
-        _windowMessageFilterStore.UpdateTimestamp(Atomics.Increment(ref _windowMessageFiltersUpdateCounter));
+        _windowMessageFilterStore.Update(Atomics.Increment(ref _windowMessageFiltersUpdateCounter));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void RemoveMessageFilter(IWindowMessageFilter filter)
     {
         _windowMessageFilters.Remove(filter);
-        _windowMessageFilterStore.UpdateTimestamp(Atomics.Increment(ref _windowMessageFiltersUpdateCounter));
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static CacheStore<IWindowMessageFilter>.Body CreateSnapshotForWindowMessageFilter(object? owner)
-    {
-        ArrayPool<IWindowMessageFilter> pool = _windowMessageFilterPool;
-        (IWindowMessageFilter[] elements, int count) = pool.EnterRentScopeAndCapture(_windowMessageFilters);
-        return new(elements, count);
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void DropSnapshot(object? owner, in CacheStore<IWindowMessageFilter>.Body body)
-    {
-        ArrayPool<IWindowMessageFilter> pool = _windowMessageFilterPool;
-        pool.Return(body.Array);
+        _windowMessageFilterStore.Update(Atomics.Increment(ref _windowMessageFiltersUpdateCounter));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -837,8 +837,8 @@ partial class CoreWindow : IRenderable, IRenderWindow
             CurrentRenderTimestamp = renderFramestamp
         };
         Atomics.Write(ref _renderFramestamp, renderFramestamp);
-        _activeElementsCacheStore.UpdateTimestamp(renderFramestamp);
-        _elementsCacheStore.UpdateTimestamp(renderFramestamp);
+        _activeElementsCacheStore.Update(renderFramestamp);
+        _elementsCacheStore.Update(renderFramestamp);
 
         bool renderAll = flags.HasRedrawAll();
         if (flags.HasResize())
