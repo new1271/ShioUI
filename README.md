@@ -1,25 +1,26 @@
 # ![ShioUI Icon](concrete-icon-small.png) ShioUI
 
+[中文版本](README-zh.md)
+
 **A lightweight, code-first, thread-agnostic UI framework for Windows**
 
 ShioUI is a Windows-only UI framework for C# that aims to make UI development feel closer to ordinary programming.
 
-Unlike traditional UI frameworks where controls are bound to a specific UI thread, ShioUI allows controls to be accessed and modified from different threads without requiring developers to marshal individual cross-thread operations.
+Unlike traditional UI frameworks where controls or elements are bound to a specific UI thread, ShioUI allows UI elements to be accessed and modified from different threads, much like ordinary C# objects (POCOs).
 
 ## Key Features
 
-- **Thread-Agnostic** — Controls and windows can be accessed and modified from different threads without manually invoking the UI thread for ordinary operations.
-- **Per-Window Rendering Threads** — Each window has its own rendering thread, separating rendering work from its message loop.
-- **Pull-Based Rendering** — Active controls are enumerated by the window rather than relying on a conventional fixed control collection.
+- **Thread-Agnostic** — Elements and windows can be accessed and modified from different threads without manually invoking the UI thread for ordinary operations.
+- **Per-Window Rendering Threads** — Each window has its own Direct2D rendering thread, taking over the rendering work originally handled by the UI thread and reducing the reliance on a single execution thread.
+- **Pull-Based Element Enumeration** — `CoreWindow` does not maintain a fixed element collection. Instead, derived classes provide active elements through the `EnumerateActiveElements()` method.
 - **Code-First Development** — Build interfaces directly with C# instead of depending on a separate declarative UI language or visual designer.
 - **Composable Layout System** — Use `LayoutNode` expressions to describe layout relationships and build custom layout strategies.
-- **Extensible Controls** — Create custom controls by inheriting from `UIElement` class and implementing the relevant traits.
+- **Custom UI Elements** — Create custom UI element by inheriting from `UIElement` class and implementing the relevant traits.
 
 ## A Different Approach to UI Threading
 
-In traditional UI frameworks, application code often needs to check whether it is running on the UI thread before modifying controls.
-
-With ShioUI, ordinary control operations do not require this kind of manual dispatching:
+In traditional UI frameworks, application code often needs to determine whether UI operations require switching to the UI thread. This significantly increases the cognitive overhead of UI development.<br/>
+With ShioUI, updating UI elements from a background thread is straightforward:
 
 ```csharp
 Task.Run(() =>
@@ -27,8 +28,6 @@ Task.Run(() =>
     textBox.Text = "Updated from another thread";
 });
 ```
-
-ShioUI handles the synchronization required by its thread model internally.
 
 Some native Windows APIs still require calls from a specific thread. Use `WindowMessageLoop.Invoke` when such thread-affine operations need to be dispatched to the window's message loop.
 
@@ -44,9 +43,8 @@ Dedicated examples are not available yet. In the meantime, you can explore the `
 
 ## Project Status
 
-ShioUI is an independently developed UI framework. Its API and feature set may evolve as the project develops.
-
-Feedback is welcome. Maintenance and future development are carried out on an independent basis.
+ShioUI is an independently developed UI framework. Its API and feature set may evolve as the project develops.<br/>
+Feedback is welcome. However, this is currently a personal-interest project, and future maintenance and development are not guaranteed.
 
 ## License
 
