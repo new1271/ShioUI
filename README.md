@@ -35,8 +35,8 @@ Some native Windows APIs still require calls from a specific thread. Use `Window
 ## Requirements
 
 - Windows 8 or greater
-- .NET Framework 4.7.2 or greater
-- .NET 8.0 or greater
+- .NET Framework 4.7.2+
+- .NET 8.0+
 
 ## Examples
 
