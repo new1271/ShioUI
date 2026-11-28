@@ -1,5 +1,7 @@
 # ![ShioUI Icon](concrete-icon-small.png) ShioUI
 
+[English Version](README.md)
+
 **一個輕量化、以程式碼為核心、執行緒無關的 Windows 專用 UI 框架**
 
 ShioUI 是一個使用 C# 撰寫的 UI 框架，目的是讓 UI 開發更貼近於一般程式設計。<br/>
