@@ -96,7 +96,7 @@ public sealed partial class DropdownBox : UIElement, IMouseInteractHandler, IMou
         }
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider)
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
         _fontName = provider.FontName;

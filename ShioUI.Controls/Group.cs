@@ -35,7 +35,7 @@ public sealed partial class Group : UIElement, IAppendableElementContainer
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveChild(UIElement element) => _children.Remove(element);
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider)
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
         string themePrefix = ThemePrefix;
         if (StringHelper.IsNullOrEmpty(themePrefix))
@@ -43,7 +43,7 @@ public sealed partial class Group : UIElement, IAppendableElementContainer
         else
             UIElementHelper.ApplyThemeBrush(provider, ref _backBrush, _backBrushName, themePrefix); 
         
-        UIElementHelper.ApplyThemeToElements(provider, _children);
+        UIElementHelper.ApplyThemeToElements(provider, _children, framestamp);
     }
 
     protected override bool RenderCore(in RegionalRenderingContext context)

@@ -59,7 +59,7 @@ public abstract partial class LabeledToggleControlBase : UIElement, IMouseIntera
         return reference;
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider)
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
         _fontName = provider.FontName;
         _rawUpdateFlags = -1L;

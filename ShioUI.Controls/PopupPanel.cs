@@ -19,7 +19,8 @@ public sealed partial class PopupPanel : PopupElementBase, IElementContainer, IC
         _collection = new OneUIElementCollection(this);
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider) => UIElementHelper.ApplyThemeToElement(provider, _collection.Value);
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp) 
+        => UIElementHelper.ApplyThemeToElement(provider, _collection.Value, framestamp);
 
     protected override bool RenderCore(in RegionalRenderingContext context) => true;
 

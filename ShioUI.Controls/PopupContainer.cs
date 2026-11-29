@@ -27,10 +27,10 @@ public sealed partial class PopupContainer : PopupElementBase, IAppendableElemen
         _children = new UIElementCollection(this);
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider)
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
-        UIElementHelper.ApplyThemeToElements(provider, _children);
+        UIElementHelper.ApplyThemeToElements(provider, _children, framestamp);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -13,7 +13,8 @@ using ShioUI.Traits;
 
 namespace ShioUI.Utils;
 
-public readonly record struct RenderInformation(bool IgnoreNeedRefresh, ulong LayoutTimestamp, ulong LastRenderTimestamp, ulong CurrentRenderTimestamp);
+public readonly record struct RenderInformation(bool IgnoreNeedRefresh, ulong ThemeFramestamp, 
+    ulong LayoutFramestamp, ulong LastRenderFramestamp, ulong CurrentRenderFramestamp);
 
 // Incremental result enum
 public enum RenderResult : uint
@@ -21,6 +22,7 @@ public enum RenderResult : uint
     Successed = 0,
     RenderDesync = 1,
     LayoutDesync = 2,
+    ThemeDesync = 3
 }
 
 partial class UIElementHelper
@@ -83,7 +85,10 @@ partial class UIElementHelper
         if (element is null)
             goto Tail;
 
-        if (element.CheckLayoutOutdated(information.LayoutTimestamp))
+        if (element.CheckThemeOutdated(information.ThemeFramestamp))
+            return RenderResult.ThemeDesync;
+
+        if (element.CheckLayoutOutdated(information.LayoutFramestamp))
             return RenderResult.LayoutDesync;
 
         if (information.IgnoreNeedRefresh || context.IsForceRendering || element.NeedRefresh())
@@ -91,7 +96,7 @@ partial class UIElementHelper
             bool isOpaque = element.IsBackgroundOpaque();
             ClearTypeSwitcher.SetClearType(context.DeviceContext, isOpaque);
             using RegionalRenderingContext elementContext = context.WithPixelAlignedClip((RectF)element.Bounds, D2D1AntialiasMode.Aliased, isOpaque, out _);
-            element.Render(elementContext, information.CurrentRenderTimestamp);
+            element.Render(elementContext, information.CurrentRenderFramestamp);
             if (element is IElementContainer container)
             {
                 if (element is IRenderWindow window)
@@ -103,7 +108,7 @@ partial class UIElementHelper
         else
         {
             RenderResult result = RenderResult.RenderDesync &
-                (RenderResult)(MathHelper.BooleanToUInt32(element.TrySyncRenderCheckFramestamp(information.LastRenderTimestamp, information.CurrentRenderTimestamp)) - 1U);
+                (RenderResult)(MathHelper.BooleanToUInt32(element.TrySyncRenderFramestamp(information.LastRenderFramestamp, information.CurrentRenderFramestamp)) - 1U);
 
             if (element is IElementContainer container)
             {

@@ -51,7 +51,7 @@ public sealed partial class ContextMenu : PopupElementBase, ICheckableDisposable
         HeightExpression = new DefaultHeightNode(reference);
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider)
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
         DWriteFactory factory = SharedResources.DWriteFactory;

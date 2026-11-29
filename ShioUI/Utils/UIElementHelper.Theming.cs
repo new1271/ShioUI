@@ -96,42 +96,83 @@ partial class UIElementHelper
         => DisposeHelper.SwapDispose(ref brushRef, provider.TryGetBrush(node, out D2D1Brush? result) ? result.Clone() : null);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void ApplyThemeToElement(IThemeResourceProvider provider, UIElement? element)
-        => element?.ApplyTheme(provider);
+    public static void ApplyThemeToElement(IThemeResourceProvider provider, UIElement? element, ulong framestamp)
+        => element?.ApplyTheme(provider, framestamp);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void ApplyThemeToElements<TEnumerable>(IThemeResourceProvider provider, TEnumerable elements)
+    public static void ApplyThemeToElementIfNeeded(IThemeResourceProvider provider, UIElement? element, ulong framestamp)
+        => element?.ApplyThemeIfNeeded(provider, framestamp);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void ApplyThemeToElements<TEnumerable>(IThemeResourceProvider provider, TEnumerable elements, ulong framestamp)
         where TEnumerable : IEnumerable<UIElement?>
     {
         using ArrayPool<UIElement?>.RentScope scope = ArrayPool<UIElement?>.Shared.EnterRentScopeAndCapture(elements);
-        ApplyThemeToElementsCore(provider, in scope.GetReferenceOfFirstElement(), MathHelper.MakeUnsigned(scope.Count));
+        ApplyThemeToElementsCore(provider, in scope.GetReferenceOfFirstElement(), MathHelper.MakeUnsigned(scope.Count), framestamp);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void ApplyThemeToElementsUnsafe(IThemeResourceProvider provider, ref readonly UIElement? elementsRef, int count)
-        => ApplyThemeToElementsCore(provider, in elementsRef, MathHelper.MakeUnsigned(count));
+    public static void ApplyThemeToElementsUnsafe(IThemeResourceProvider provider, ref readonly UIElement? elementsRef, int count, ulong framestamp)
+        => ApplyThemeToElementsCore(provider, in elementsRef, MathHelper.MakeUnsigned(count), framestamp);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void ApplyThemeToElementsCore(IThemeResourceProvider provider, ref readonly UIElement? elementArrayRef, nuint length)
+    private static void ApplyThemeToElementsCore(IThemeResourceProvider provider, ref readonly UIElement? elementArrayRef, nuint length, ulong framestamp)
     {
         int i;
         for (i = 0; length >= 4; length -= 4, i += 4)
         {
-            ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i));
-            ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1));
-            ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2));
-            ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 3));
+            ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), framestamp);
+            ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), framestamp);
+            ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2), framestamp);
+            ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 3), framestamp);
         }
         switch (length)
         {
             case 3:
-                ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2));
+                ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2), framestamp);
                 goto case 2;
             case 2:
-                ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1));
+                ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), framestamp);
                 goto case 1;
             case 1:
-                ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i));
+                ApplyThemeToElement(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), framestamp);
+                break;
+        }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void ApplyThemeToElementsIfNeeded<TEnumerable>(IThemeResourceProvider provider, TEnumerable elements, ulong framestamp)
+        where TEnumerable : IEnumerable<UIElement?>
+    {
+        using ArrayPool<UIElement?>.RentScope scope = ArrayPool<UIElement?>.Shared.EnterRentScopeAndCapture(elements);
+        ApplyThemeToElementsIfNeededCore(provider, in scope.GetReferenceOfFirstElement(), MathHelper.MakeUnsigned(scope.Count), framestamp);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void ApplyThemeToElementsIfNeededUnsafe(IThemeResourceProvider provider, ref readonly UIElement? elementsRef, int count, ulong framestamp)
+        => ApplyThemeToElementsIfNeededCore(provider, in elementsRef, MathHelper.MakeUnsigned(count), framestamp);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static void ApplyThemeToElementsIfNeededCore(IThemeResourceProvider provider, ref readonly UIElement? elementArrayRef, nuint length, ulong framestamp)
+    {
+        int i;
+        for (i = 0; length >= 4; length -= 4, i += 4)
+        {
+            ApplyThemeToElementIfNeeded(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), framestamp);
+            ApplyThemeToElementIfNeeded(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), framestamp);
+            ApplyThemeToElementIfNeeded(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2), framestamp);
+            ApplyThemeToElementIfNeeded(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 3), framestamp);
+        }
+        switch (length)
+        {
+            case 3:
+                ApplyThemeToElementIfNeeded(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2), framestamp);
+                goto case 2;
+            case 2:
+                ApplyThemeToElementIfNeeded(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), framestamp);
+                goto case 1;
+            case 1:
+                ApplyThemeToElementIfNeeded(provider, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), framestamp);
                 break;
         }
     }

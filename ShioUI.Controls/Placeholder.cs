@@ -18,7 +18,7 @@ public sealed partial class Placeholder : UIElement
 
     public Placeholder(IElementContainer parent, string? themePrefix = null) : base(parent, themePrefix ?? string.Empty) { }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider)
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
         string themePrefix = ThemePrefix;
         if (StringHelper.IsNullOrEmpty(themePrefix))

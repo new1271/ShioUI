@@ -90,7 +90,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
     private IThemeResourceProvider? _resourceProvider;
     private WindowMaterial _actualWindowMaterial;
     private GCHandle _lastMouseMoveHitElementRef, _recordedLastMouseMoveHitElementRef, _focusElementRef;
-    private ulong _activeElementsCacheTimestamp, _allElementsCacheTimestamp;
+    private ulong _activeElementsCacheFramestamp, _allElementsCacheFramestamp, _themeFramestamp;
     private long _updateFlags = Booleans.TrueLong;
     #endregion
 
@@ -458,7 +458,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
         lock (_activeElementsCacheViewLock)
         {
             LimitedImmutableArrayView<UIElement?>? result;
-            if (_activeElementsCacheTimestamp == Atomics.Read(ref _renderFramestamp))
+            if (_activeElementsCacheFramestamp == Atomics.Read(ref _renderFramestamp))
             {
                 result = _activeElementsCacheView;
                 if (result is not null)
@@ -467,7 +467,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
             using (CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope())
             {
                 result = new LimitedImmutableArrayView<UIElement?>(scope.ToArray(), scope.Count);
-                _activeElementsCacheTimestamp = scope.Timestamp;
+                _activeElementsCacheFramestamp = scope.Timestamp;
             }
             _activeElementsCacheView = result;
             return result;
@@ -480,7 +480,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
         lock (_allElementsCacheViewLock)
         {
             LimitedImmutableArrayView<UIElement?>? result;
-            if (_allElementsCacheTimestamp == Atomics.Read(ref _renderFramestamp))
+            if (_allElementsCacheFramestamp == Atomics.Read(ref _renderFramestamp))
             {
                 result = _allElementsCacheView;
                 if (result is not null)
@@ -489,7 +489,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
             using (CacheStore<UIElement?>.Scope scope = EnterAllElementsCacheScope())
             {
                 result = new LimitedImmutableArrayView<UIElement?>(scope.ToArray(), scope.Count);
-                _allElementsCacheTimestamp = scope.Timestamp;
+                _allElementsCacheFramestamp = scope.Timestamp;
             }
             _allElementsCacheView = result;
             return result;
@@ -576,14 +576,22 @@ partial class CoreWindow : IRenderable, IRenderWindow
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, (nuint)Brush._Last);
         MaterialHelper.ResetBlur(this);
 
-        UIElementHelper.ApplyThemeToElement(provider, GetOverlayElement());
-        ApplyThemeToElements(provider);
+        ulong framestamp = GlobalFramestamp.Generate();
+        Atomics.Write(ref _themeFramestamp, framestamp);
+        UIElementHelper.ApplyThemeToElement(provider, GetOverlayElement(), framestamp);
+        ApplyThemeToAllElements(provider, framestamp);
     }
 
-    protected virtual void ApplyThemeToElements(IThemeResourceProvider provider)
+    protected virtual void ApplyThemeToAllElements(IThemeResourceProvider provider, ulong framestamp)
     {
         using CacheStore<UIElement?>.Scope scope = EnterAllElementsCacheScope();
-        UIElementHelper.ApplyThemeToElementsUnsafe(provider, in scope.GetReferenceOfFirstElement(), scope.Count);
+        UIElementHelper.ApplyThemeToElementsUnsafe(provider, in scope.GetReferenceOfFirstElement(), scope.Count, framestamp);
+    }
+
+    private void ApplyThemeToActiveElementsIfNeeded(IThemeResourceProvider provider, ulong framestamp)
+    {
+        using CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope();
+        UIElementHelper.ApplyThemeToElementsIfNeededUnsafe(provider, in scope.GetReferenceOfFirstElement(), scope.Count, framestamp);
     }
 
     public virtual Point PageToWindow(Point point) => GraphicsUtils.PointToPage(PageLocation, point);
@@ -832,7 +840,8 @@ partial class CoreWindow : IRenderable, IRenderWindow
                 TitleBarBounds = _titleBarBounds.GetValueUnsafe(),
                 ActiveBorderSize = BoundsHelper.AsSize(_activeBorderSize)
             },
-            ResizeFramestamp = _resizeTimestamp,
+            ThemeFramestamp = Atomics.Read(ref _themeFramestamp),
+            LayoutFramestamp = _resizeTimestamp,
             LastRenderTimestamp = _renderFramestamp,
             CurrentRenderTimestamp = renderFramestamp
         };
@@ -853,17 +862,17 @@ partial class CoreWindow : IRenderable, IRenderWindow
             return true;
 
         bool presented;
-        RenderResult resultFlags;
+        RenderResult renderResult;
         ClearTypeSwitcher.SetClearType(deviceContext, false);
         if (renderAll)
-            (presented, resultFlags) = Render_All(host, deviceContext, in data);
+            (presented, renderResult) = Render_All(host, deviceContext, in data);
         else
-            (presented, resultFlags) = Render_Incremental(host, deviceContext, collector, in data);
+            (presented, renderResult) = Render_Incremental(host, deviceContext, collector, in data);
 
-        if (resultFlags.IsSuccessed())
+        if (renderResult.IsSuccessed())
             return presented;
         else
-            return Overdraw(host, controller, resultFlags, ref data);
+            return Overdraw(host, controller, renderResult, ref data);
 
         [MethodImpl(MethodImplOptions.NoInlining)]
         bool TryResize(SimpleGraphicsHost host, RenderingController controller, ref WindowRenderingData data, RenderingFlags flags, ref bool renderAll)
@@ -879,7 +888,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
             Thread.MemoryBarrier();
             if (renderAll)
             {
-                data.ResizeFramestamp = GlobalFramestamp.Generate();
+                data.LayoutFramestamp = GlobalFramestamp.Generate();
 
                 ref WindowLayoutData layoutData = ref data.Layout;
                 RecalculateLayout(
@@ -891,14 +900,14 @@ partial class CoreWindow : IRenderable, IRenderWindow
                 _pageBounds.Value = layoutData.PageBounds;
                 _titleBarBounds.Value = layoutData.TitleBarBounds;
 
-                ulong timestamp = data.ResizeFramestamp;
+                ulong timestamp = data.LayoutFramestamp;
                 _resizeTimestamp = timestamp;
                 ActiveBorderSize = layoutData.ActiveBorderSize;
                 Atomics.Increment(ref _recalculateLayoutVersion);
 
                 Size pageSize = layoutData.PageSize;
                 if (pageSize.IsValid())
-                    RecalculatePageLayout(pageSize, new(data.ResizeFramestamp));
+                    RecalculatePageLayout(pageSize, new(data.LayoutFramestamp));
             }
             flags = controller.GetAndResetRenderingFlags();
             renderAll |= flags.HasRedrawAll();
@@ -908,7 +917,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        (bool Presented, RenderResult ResultFlags) Render_All(SimpleGraphicsHost host, D2D1DeviceContext deviceContext, in WindowRenderingData data)
+        (bool Presented, RenderResult RenderResult) Render_All(SimpleGraphicsHost host, D2D1DeviceContext deviceContext, in WindowRenderingData data)
         {
             RenderResult result = RenderResult.Successed;
             try
@@ -928,11 +937,11 @@ partial class CoreWindow : IRenderable, IRenderWindow
                 host.Flush();
             }
 
-            return (Presented: result.IsSuccessed() && host.TryPresent(), ResultFlags: result);
+            return (Presented: result.IsSuccessed() && host.TryPresent(), RenderResult: result);
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        (bool Presented, RenderResult ResultFlags) Render_Incremental(SimpleGraphicsHost host, D2D1DeviceContext deviceContext, DirtyAreaCollector collector, in WindowRenderingData data)
+        (bool Presented, RenderResult RenderResult) Render_Incremental(SimpleGraphicsHost host, D2D1DeviceContext deviceContext, DirtyAreaCollector collector, in WindowRenderingData data)
         {
             Vector2 dpiScaleFactor = _dpiScaleFactor;
             RenderResult result = RenderResult.Successed;
@@ -953,25 +962,25 @@ partial class CoreWindow : IRenderable, IRenderWindow
             }
 
             if (result.IsSuccessed())
-                return (Presented: collector.TryPresent(dpiScaleFactor), ResultFlags: RenderResult.Successed);
+                return (Presented: collector.TryPresent(dpiScaleFactor), RenderResult: RenderResult.Successed);
 
             collector.Clear();
-            return (Presented: false, ResultFlags: result);
+            return (Presented: false, RenderResult: result);
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        bool Overdraw(SimpleGraphicsHost host, RenderingController controller, RenderResult resultFlags, ref WindowRenderingData data)
+        bool Overdraw(SimpleGraphicsHost host, RenderingController controller, RenderResult renderResult, ref WindowRenderingData data)
         {
             Size pageSize = data.Layout.PageSize;
             if (!pageSize.IsValid())
                 return false;
 
-            (bool Presented, RenderResult ResultFlags) result;
+            (bool Presented, RenderResult RenderResult) result;
             bool debugMode = ShioSettings.UseDebugMode && Debugger.IsAttached;
             nuint renderDesyncTimes = 0, layoutDesyncTimes = 0, retryTimes = 0;
             do
             {
-                if (resultFlags >= RenderResult.LayoutDesync)
+                if (renderResult >= RenderResult.LayoutDesync)
                 {
                     if (debugMode)
                     {
@@ -993,14 +1002,17 @@ partial class CoreWindow : IRenderable, IRenderWindow
                     }
                     else
                     {
+                        if (renderResult >= RenderResult.ThemeDesync && _resourceProvider is IThemeResourceProvider resourceProvider)
+                            ApplyThemeToActiveElementsIfNeeded(resourceProvider, data.ThemeFramestamp);
+
                         ulong timestamp = GlobalFramestamp.Generate();
-                        data.ResizeFramestamp = timestamp;
+                        data.LayoutFramestamp = timestamp;
                         RecalculatePageLayout(pageSize, new(timestamp));
                     }
                 }
                 else
                 {
-                    DebugHelper.ThrowIf(resultFlags != RenderResult.RenderDesync);
+                    DebugHelper.ThrowIf(renderResult != RenderResult.RenderDesync);
                     if (debugMode)
                     {
                         layoutDesyncTimes = 0;
@@ -1025,8 +1037,8 @@ partial class CoreWindow : IRenderable, IRenderWindow
 
                 ClearTypeSwitcher.SetClearType(deviceContext, false);
                 result = Render_All(host, deviceContext, in data);
-                resultFlags = result.ResultFlags;
-            } while (!resultFlags.IsSuccessed());
+                renderResult = result.RenderResult;
+            } while (!renderResult.IsSuccessed());
 
             return result.Presented;
         }

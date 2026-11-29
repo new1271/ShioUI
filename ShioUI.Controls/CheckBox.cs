@@ -34,10 +34,10 @@ public sealed partial class CheckBox : LabeledToggleControlBase
 
     public CheckBox(IElementContainer parent) : base(parent, "app.checkBox") { }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider)
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
-        base.ApplyThemeCore(provider);
+        base.ApplyThemeCore(provider, framestamp);
     }
 
     protected override int CalculateToggleControlWidthForAutoSizing(int itemHeight) => itemHeight;

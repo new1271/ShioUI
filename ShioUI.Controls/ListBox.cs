@@ -153,9 +153,9 @@ public sealed partial class ListBox : ScrollableElementBase
         return result;
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider)
+    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
-        base.ApplyThemeCore(provider);
+        base.ApplyThemeCore(provider, framestamp);
         string fontName = provider.FontName;
         _fontName = fontName;
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);

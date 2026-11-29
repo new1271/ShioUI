@@ -81,11 +81,11 @@ partial class CoreWindow
     protected ref struct WindowRenderingData
     {
         public WindowLayoutData Layout;
-        public ulong ResizeFramestamp, LastRenderTimestamp, CurrentRenderTimestamp;
+        public ulong ThemeFramestamp, LayoutFramestamp, LastRenderTimestamp, CurrentRenderTimestamp;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public readonly RenderInformation CreateRenderInformation(bool ignoreNeedRefresh)
-            => new RenderInformation(ignoreNeedRefresh, ResizeFramestamp, LastRenderTimestamp, CurrentRenderTimestamp);
+            => new RenderInformation(ignoreNeedRefresh, ThemeFramestamp, LayoutFramestamp, LastRenderTimestamp, CurrentRenderTimestamp);
     }
 
     [StructLayout(LayoutKind.Auto)]
