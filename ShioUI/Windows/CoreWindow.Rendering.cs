@@ -77,12 +77,12 @@ partial class CoreWindow : IRenderable, IRenderWindow
 
     #region Fields
     private readonly GCHandle[] _recordedMouseDownHitElementRefs = new GCHandle[7]; // MouseButtons._Mask == 0x7F, The count of available bit fields always be 7;
-    private readonly Lock _syncLock = new Lock(), _activeElementsCacheViewLock = new Lock(), _elementsCacheViewLock = new Lock();
+    private readonly Lock _syncLock = new Lock(), _activeElementsCacheViewLock = new Lock(), _allElementsCacheViewLock = new Lock();
     private readonly WindowMaterial _windowMaterial;
 
     private LimitedImmutableArrayView<UIElement?>?
         _activeElementsCacheView = LimitedImmutableArrayView<UIElement?>.Empty,
-        _elementsCacheView = LimitedImmutableArrayView<UIElement?>.Empty;
+        _allElementsCacheView = LimitedImmutableArrayView<UIElement?>.Empty;
     private SimpleGraphicsHost? _host;
     private DirtyAreaCollector? _collector;
     private RenderingController? _controller;
@@ -90,7 +90,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
     private IThemeResourceProvider? _resourceProvider;
     private WindowMaterial _actualWindowMaterial;
     private GCHandle _lastMouseMoveHitElementRef, _recordedLastMouseMoveHitElementRef, _focusElementRef;
-    private ulong _activeElementsCacheTimestamp, _elementsCacheTimestamp;
+    private ulong _activeElementsCacheTimestamp, _allElementsCacheTimestamp;
     private long _updateFlags = Booleans.TrueLong;
     #endregion
 
@@ -475,23 +475,23 @@ partial class CoreWindow : IRenderable, IRenderWindow
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public LimitedImmutableArrayView<UIElement?> GetElements()
+    public LimitedImmutableArrayView<UIElement?> GetAllElements()
     {
-        lock (_elementsCacheViewLock)
+        lock (_allElementsCacheViewLock)
         {
             LimitedImmutableArrayView<UIElement?>? result;
-            if (_elementsCacheTimestamp == Atomics.Read(ref _renderFramestamp))
+            if (_allElementsCacheTimestamp == Atomics.Read(ref _renderFramestamp))
             {
-                result = _elementsCacheView;
+                result = _allElementsCacheView;
                 if (result is not null)
                     return result;
             }
-            using (CacheStore<UIElement?>.Scope scope = EnterElementsCacheScope())
+            using (CacheStore<UIElement?>.Scope scope = EnterAllElementsCacheScope())
             {
                 result = new LimitedImmutableArrayView<UIElement?>(scope.ToArray(), scope.Count);
-                _elementsCacheTimestamp = scope.Timestamp;
+                _allElementsCacheTimestamp = scope.Timestamp;
             }
-            _elementsCacheView = result;
+            _allElementsCacheView = result;
             return result;
         }
     }
@@ -525,7 +525,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
 
     IEnumerable<UIElement?> IElementContainer.GetActiveElements() => GetActiveElements();
 
-    IEnumerable<UIElement?> IElementContainer.GetElements() => GetElements();
+    IEnumerable<UIElement?> IElementContainer.GetAllElements() => GetAllElements();
 
     bool IElementContainer.IsBackgroundOpaque(UIElement element) => IsBackgroundOpaque(element);
 
@@ -567,7 +567,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
     #endregion
 
     #region Virtual Methods
-    protected virtual IEnumerable<UIElement?> EnumerateElements() => EnumerateActiveElements();
+    protected virtual IEnumerable<UIElement?> EnumerateAllElements() => EnumerateActiveElements();
 
     protected virtual void ApplyThemeCore(IThemeResourceProvider provider)
     {
@@ -582,7 +582,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
 
     protected virtual void ApplyThemeToElements(IThemeResourceProvider provider)
     {
-        using CacheStore<UIElement?>.Scope scope = EnterElementsCacheScope();
+        using CacheStore<UIElement?>.Scope scope = EnterAllElementsCacheScope();
         UIElementHelper.ApplyThemeToElementsUnsafe(provider, in scope.GetReferenceOfFirstElement(), scope.Count);
     }
 
@@ -838,7 +838,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
         };
         Atomics.Write(ref _renderFramestamp, renderFramestamp);
         _activeElementsCacheStore.Update(renderFramestamp);
-        _elementsCacheStore.Update(renderFramestamp);
+        _allElementsCacheStore.Update(renderFramestamp);
 
         bool renderAll = flags.HasRedrawAll();
         if (flags.HasResize())

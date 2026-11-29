@@ -20,7 +20,7 @@ public interface IElementContainer
 
     ContentPageScope EnterContentPageScope();
 
-    IEnumerable<UIElement?> GetElements();
+    IEnumerable<UIElement?> GetAllElements();
 
     IEnumerable<UIElement?> GetActiveElements()
 #if NET8_0_OR_GREATER
@@ -37,5 +37,5 @@ public static class ElementContainerDefaults
     [Inline(InlineBehavior.Keep, export: true)]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static IEnumerable<UIElement?> GetActiveElements<T>(T container) where T : IElementContainer
-        => container.GetElements();
+        => container.GetAllElements();
 }

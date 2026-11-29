@@ -61,7 +61,7 @@ public abstract partial class MultiPageWindow : CoreWindow
         return EnumerateActiveElements(pageIndex);
     }
 
-    protected override IEnumerable<UIElement?> EnumerateElements()
+    protected override IEnumerable<UIElement?> EnumerateAllElements()
     {
         uint pageCount = PageCount;
         if (pageCount <= 0)

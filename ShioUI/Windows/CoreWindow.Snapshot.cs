@@ -12,14 +12,14 @@ partial class CoreWindow
 {
     private static readonly ArrayPool<UIElement?> _elementArrayPool = ArrayPool<UIElement?>.Shared;
 
-    private readonly CacheStore<UIElement?> _activeElementsCacheStore, _elementsCacheStore;
+    private readonly CacheStore<UIElement?> _activeElementsCacheStore, _allElementsCacheStore;
     private readonly CacheStore<IWindowMessageFilter> _windowMessageFilterStore;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected CacheStore<UIElement?>.Scope EnterActiveElementsCacheScope() => _activeElementsCacheStore.GetLastSnapshot();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected CacheStore<UIElement?>.Scope EnterElementsCacheScope() => _elementsCacheStore.GetLastSnapshot();
+    protected CacheStore<UIElement?>.Scope EnterAllElementsCacheScope() => _allElementsCacheStore.GetLastSnapshot();
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static CacheStore<UIElement?>.Body CreateSnapshotForActiveElements(object? owner)
@@ -37,7 +37,7 @@ partial class CoreWindow
         DebugHelper.ThrowIf(owner is not CoreWindow);
         CoreWindow _this = UnsafeHelper.As<CoreWindow>(owner);
         ArrayPool<UIElement?> pool = _elementArrayPool;
-        (UIElement?[] elements, int count) = pool.EnterRentScopeAndCapture(_this.EnumerateElements());
+        (UIElement?[] elements, int count) = pool.EnterRentScopeAndCapture(_this.EnumerateAllElements());
         return new(elements, count);
     }
 

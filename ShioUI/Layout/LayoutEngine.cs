@@ -227,7 +227,7 @@ public sealed class LayoutEngine : ILayoutEngine
         else
             elementDict[element] = segment;
         if (element is IElementContainer container)
-            QueueElements(element, container.GetElements(), information);
+            QueueElements(element, container.GetAllElements(), information);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]

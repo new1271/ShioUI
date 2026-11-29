@@ -436,7 +436,7 @@ public sealed partial class GroupBox : UIElement, IAppendableElementContainer
     [Inline(InlineBehavior.Remove)]
     private int GetContentPageHeightCore(int height) => height - (GetContentPageTopCore() + ContentPageBottomPadding);
 
-    IEnumerable<UIElement?> IElementContainer.GetElements() => _children;
+    IEnumerable<UIElement?> IElementContainer.GetAllElements() => _children;
 
     IEnumerable<UIElement?> IElementContainer.GetActiveElements() => _children;
 

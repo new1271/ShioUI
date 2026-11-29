@@ -22,7 +22,7 @@ public abstract partial class CoreWindow : NativeWindow
     {
         _parent = null;
         _activeElementsCacheStore = new(this, &CreateSnapshotForActiveElements, &DropSnapshot);
-        _elementsCacheStore = new(this, &CreateSnapshotForElements, &DropSnapshot);
+        _allElementsCacheStore = new(this, &CreateSnapshotForElements, &DropSnapshot);
         _windowMessageFilterStore = CacheStore.Create(ArrayPool<IWindowMessageFilter>.Shared, _windowMessageFilters);
 
         _graphicsDeviceProvider = deviceProvider;
@@ -35,7 +35,7 @@ public abstract partial class CoreWindow : NativeWindow
     {
         _parent = parent;
         _activeElementsCacheStore = new(this, &CreateSnapshotForActiveElements, &DropSnapshot);
-        _elementsCacheStore = new(this, &CreateSnapshotForElements, &DropSnapshot);
+        _allElementsCacheStore = new(this, &CreateSnapshotForElements, &DropSnapshot);
         _windowMessageFilterStore = CacheStore.Create(ArrayPool<IWindowMessageFilter>.Shared, _windowMessageFilters);
 
         SyncList<GCHandle, UnwrappableList<GCHandle>> windowList;
@@ -57,7 +57,7 @@ public abstract partial class CoreWindow : NativeWindow
 
     protected virtual void DisposeAllElements()
     {
-        using CacheStore<UIElement?>.Scope scope = EnterElementsCacheScope();
+        using CacheStore<UIElement?>.Scope scope = EnterAllElementsCacheScope();
         UIElementHelper.DisposeForElementsUnsafe(in scope.GetReferenceOfFirstElement(), scope.Count);
     }
 
@@ -139,7 +139,7 @@ public abstract partial class CoreWindow : NativeWindow
                 Atomics.Write(ref _graphicsDeviceProvider, null);
 
             _activeElementsCacheStore.Dispose();
-            _elementsCacheStore.Dispose();
+            _allElementsCacheStore.Dispose();
             _windowMessageFilterStore.Dispose();
         }
         _overlayElement = null;

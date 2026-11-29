@@ -25,7 +25,7 @@ public sealed partial class PopupPanel : PopupElementBase, IElementContainer, IC
 
     public void RenderBackground(UIElement element, in RegionalRenderingContext context) => RenderBackground(context);
 
-    IEnumerable<UIElement> IElementContainer.GetElements() => _collection;
+    IEnumerable<UIElement> IElementContainer.GetAllElements() => _collection;
 
     IEnumerable<UIElement> IElementContainer.GetActiveElements() => _collection;
 
