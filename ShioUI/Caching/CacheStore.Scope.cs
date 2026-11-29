@@ -22,7 +22,7 @@ partial class CacheStore<T>
             get => _node!.Count; // throws NRE here if disposed
         }
 
-        public readonly ulong Timestamp
+        public readonly ulong Version
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => _node!.Version; // throws NRE here if disposed
