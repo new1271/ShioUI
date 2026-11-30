@@ -137,7 +137,7 @@ namespace ShioUI.Graphics.Helpers
         [Inline(InlineBehavior.Remove)]
         private static RectF RoundInPixelCore_Vectorized(in RectF valueInPoints, Vector2 dpiScaleFactor, [InlineParameter] RoundingMethod method)
         {
-            if (dpiScaleFactor != Vector2.One)
+            if (dpiScaleFactor == Vector2.One)
                 return valueInPoints;
             Vector<float> vector = RoundInPixelCore_Dispatch(ToVector(valueInPoints), ToVector(dpiScaleFactor), method);
             return UnsafeHelper.As<Vector<float>, RectF>(ref vector);

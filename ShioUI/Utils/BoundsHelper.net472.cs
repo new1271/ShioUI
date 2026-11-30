@@ -48,7 +48,7 @@ unsafe partial class BoundsHelper
                         right: Vector.GreaterThanOrEqual(sourceVector2, filterVector)
                         );
                 CheckAndStore(resultVector, ptr);
-                CheckAndStore(resultVector, ptr2);
+                CheckAndStore(resultVector2, ptr2);
                 return;
             }
             else
