@@ -467,7 +467,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
             using (CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope())
             {
                 result = new LimitedImmutableArrayView<UIElement?>(scope.ToArray(), scope.Count);
-                _activeElementsCacheFramestamp = scope.Timestamp;
+                _activeElementsCacheFramestamp = scope.Version;
             }
             _activeElementsCacheView = result;
             return result;
@@ -489,7 +489,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
             using (CacheStore<UIElement?>.Scope scope = EnterAllElementsCacheScope())
             {
                 result = new LimitedImmutableArrayView<UIElement?>(scope.ToArray(), scope.Count);
-                _allElementsCacheFramestamp = scope.Timestamp;
+                _allElementsCacheFramestamp = scope.Version;
             }
             _allElementsCacheView = result;
             return result;
