@@ -25,7 +25,7 @@ public abstract partial class UIElement : RenderElement
 {
     private readonly LayoutNode?[] _layoutDefinitions = new LayoutNode?[(int)LayoutProperty._Last];
     private readonly LayoutNode?[] _layoutExpressions = new LayoutNode?[(int)LayoutProperty._Last];
-    private readonly Lock _syncLock = new Lock(), _themeAccessLock = new Lock();
+    private readonly Lock _themeAccessLock = new Lock();
     private readonly string _themePrefix;
 
     private WeakReference<UIElement>? _reference;
@@ -107,7 +107,8 @@ public abstract partial class UIElement : RenderElement
             if (ReferenceEquals(_themeResourceProviderReference.Target, provider))
                 return;
             _themeResourceProviderReference.Target = provider;
-            lock (_syncLock)
+
+            using (EnterSyncScope())
                 ApplyThemeCore(provider, 0);
         }
     }
@@ -207,19 +208,19 @@ public abstract partial class UIElement : RenderElement
 
     private void OnLocationChanged_Internal()
     {
-        lock (_syncLock)
+        using (EnterSyncScope())
             OnLocationChanged();
     }
 
     private void OnSizeChanged_Internal()
     {
-        lock (_syncLock)
+        using (EnterSyncScope())
             OnSizeChanged();
     }
 
     private void OnLocationAndSizeChanged_Internal()
     {
-        lock (_syncLock)
+        using (EnterSyncScope())
         {
             OnLocationChanged();
             OnSizeChanged();
@@ -239,7 +240,7 @@ public abstract partial class UIElement : RenderElement
         lock (_themeAccessLock)
         {
             _themeResourceProviderReference.Target = provider;
-            lock (_syncLock)
+            using (EnterSyncScope())
                 ApplyThemeCore(provider, framestamp);
             Atomics.Write(ref _themeFramestamp, framestamp);
         }
@@ -258,7 +259,7 @@ public abstract partial class UIElement : RenderElement
                 return;
 
             _themeResourceProviderReference.Target = provider;
-            lock (_syncLock)
+            using (EnterSyncScope())
                 ApplyThemeCore(provider, framestamp);
             Atomics.Write(ref _themeFramestamp, framestamp);
         }
@@ -277,7 +278,7 @@ public abstract partial class UIElement : RenderElement
             IThemeResourceProvider provider = window.CreateThemeResourceProvider(value);
             try
             {
-                lock (_syncLock)
+                using (EnterSyncScope())
                     ApplyThemeCore(provider, 0);
             }
             finally
