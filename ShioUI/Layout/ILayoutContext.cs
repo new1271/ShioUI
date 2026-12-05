@@ -7,7 +7,7 @@ namespace ShioUI.Layout;
 public interface ILayoutContext
 {
     Size PageSize { get; }
-    ulong Timestamp { get; }
+    ulong Framestamp { get; }
 
     VirtualLayoutContext.Builder CreateVirtualContextBuilder();
     LayoutContext.ChildrenEnumerator GetChildrenEnumerator(UIElement element);

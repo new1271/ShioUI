@@ -39,7 +39,7 @@ public sealed class LayoutEngine : ILayoutEngine
         if (element is null || pageSize.Width < 0 || pageSize.Height < 0)
             return;
         QueueElement(element, information);
-        RecalculateLayoutInternal(pageSize, information.LayoutTimestamp);
+        RecalculateLayoutInternal(pageSize, information.LayoutFramestamp);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -50,7 +50,7 @@ public sealed class LayoutEngine : ILayoutEngine
         QueueElements(elements, information);
         if (_elementDict.Count <= 0)
             return;
-        RecalculateLayoutInternal(pageSize, information.LayoutTimestamp);
+        RecalculateLayoutInternal(pageSize, information.LayoutFramestamp);
     }
 
     public void RecalculateLayoutUnsafe(Size pageSize, ref readonly UIElement? elementsRef, int count, in RecalculateLayoutInformation information)
@@ -60,7 +60,7 @@ public sealed class LayoutEngine : ILayoutEngine
         QueueElementsUnsafe(in elementsRef, count, information);
         if (_elementDict.Count <= 0)
             return;
-        RecalculateLayoutInternal(pageSize, information.LayoutTimestamp);
+        RecalculateLayoutInternal(pageSize, information.LayoutFramestamp);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -223,7 +223,7 @@ public sealed class LayoutEngine : ILayoutEngine
             array!.AsUnsafeRef()[segment.Offset + (int)prop] = expression;
         }
         if (segment.Array is null)
-            element.RefreshLayout(information.LayoutTimestamp);
+            element.RefreshLayout(information.LayoutFramestamp);
         else
             elementDict[element] = segment;
         if (element is IElementContainer container)
@@ -231,13 +231,13 @@ public sealed class LayoutEngine : ILayoutEngine
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private void RecalculateLayoutInternal(Size pageSize, ulong timestamp)
+    private void RecalculateLayoutInternal(Size pageSize, ulong framestamp)
     {
         Dictionary<UIElement, ArraySegment<LayoutNode?>> elementDict = _elementDict;
-        LayoutContext context = new LayoutContext(new(elementDict, _childrenDict, _parentDict, pageSize, timestamp));
+        LayoutContext context = new LayoutContext(new(elementDict, _childrenDict, _parentDict, pageSize, framestamp));
         try
         {
-            RecalculateLayoutCore(context, timestamp);
+            RecalculateLayoutCore(context, framestamp);
         }
         finally
         {

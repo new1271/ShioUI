@@ -26,10 +26,10 @@ public readonly unsafe ref partial struct LayoutContext : ILayoutContext
     internal readonly Arguments _arguments;
     internal readonly VirtualLayoutContext.SharedData _virtualData;
 
-    public ulong Timestamp
+    public ulong Framestamp
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => _arguments.Timestamp;
+        get => _arguments.Framestamp;
     }
 
     public readonly Size PageSize

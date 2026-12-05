@@ -1005,9 +1005,9 @@ partial class CoreWindow : IRenderable, IRenderWindow
                         if (renderResult >= RenderResult.ThemeDesync && _resourceProvider is IThemeResourceProvider resourceProvider)
                             ApplyThemeToActiveElementsIfNeeded(resourceProvider, data.ThemeFramestamp);
 
-                        ulong timestamp = GlobalFramestamp.Generate();
-                        data.LayoutFramestamp = timestamp;
-                        RecalculatePageLayout(pageSize, new(timestamp));
+                        ulong framestamp = GlobalFramestamp.Generate();
+                        data.LayoutFramestamp = framestamp;
+                        RecalculatePageLayout(pageSize, new(framestamp));
                     }
                 }
                 else

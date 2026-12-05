@@ -4,11 +4,9 @@ using ShioUI.Layout.Internals;
 
 namespace ShioUI.Layout;
 
-public abstract partial class FractionalLayoutNode : LayoutNodeBase
+public abstract partial class FractionalLayoutNode : LayoutNodeBase<float>
 {
     public static readonly FractionalLayoutNode Empty = new FixedValueLayoutNode.Fractional(0);
-
-    private float _cachedResult;
 
     public bool IsEmpty
     {
@@ -19,32 +17,6 @@ public abstract partial class FractionalLayoutNode : LayoutNodeBase
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public float Compute(in LayoutContext context)
         => context.GetComputedValue(this);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal float ComputeInternal(in LayoutContext context)
-    {
-        ulong timestamp = context.Timestamp;
-        if (CheckCacheTimestamp(timestamp))
-            return _cachedResult;
-        float result = ComputeCore(context);
-        UpdateCacheTimestamp(timestamp);
-        _cachedResult = result;
-        return result;
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal (float Result, bool Cached) ComputeInternalWithCached(in LayoutContext context)
-    {
-        ulong timestamp = context.Timestamp;
-        if (CheckCacheTimestamp(timestamp))
-            return (Result: _cachedResult, Cached: true);
-        float result = ComputeCore(context);
-        UpdateCacheTimestamp(timestamp);
-        _cachedResult = result;
-        return (Result: result, Cached: false);
-    }
-
-    protected abstract float ComputeCore(in LayoutContext context);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public FractionalLayoutNode Max(FractionalLayoutNode variable) => Max(this, variable);

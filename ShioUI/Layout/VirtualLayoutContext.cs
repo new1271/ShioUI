@@ -33,10 +33,10 @@ public ref partial struct VirtualLayoutContext : ILayoutContext, IDisposable
         get => _context.PageSize;
     }
 
-    public readonly ulong Timestamp
+    public readonly ulong Framestamp
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        get => _context.Timestamp;
+        get => _context.Framestamp;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

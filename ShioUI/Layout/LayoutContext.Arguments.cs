@@ -15,19 +15,19 @@ partial struct LayoutContext
         public readonly Dictionary<UIElement, ArraySegment<UIElement>> ChildrenDict;
         public readonly Dictionary<UIElement, UIElement> ParentDict;
         public readonly Size PageSize;
-        public readonly ulong Timestamp;
+        public readonly ulong Framestamp;
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public Arguments(Dictionary<UIElement, ArraySegment<LayoutNode?>> elementDict, 
             Dictionary<UIElement, ArraySegment<UIElement>> childrenDict, 
             Dictionary<UIElement, UIElement> parentDict, 
-            Size pageSize, ulong timestamp)
+            Size pageSize, ulong framestamp)
         {
             ElementDict = elementDict;
             ChildrenDict = childrenDict;
             ParentDict = parentDict;
             PageSize = pageSize;
-            Timestamp = timestamp;
+            Framestamp = framestamp;
         }
     }
 }
