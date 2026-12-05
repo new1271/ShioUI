@@ -58,8 +58,8 @@ public abstract class LayoutNodeBase<T> : LayoutNodeBase where T : unmanaged
 
     protected abstract T ComputeCore(in LayoutContext context);
 
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void WriteCache(ulong framestamp, T result)
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void EnterWriteBarrier()
     {
         ref nuint barrierRef = ref _writeBarrier;
 
@@ -71,16 +71,37 @@ public abstract class LayoutNodeBase<T> : LayoutNodeBase where T : unmanaged
                 spinWait.SpinOnce();
             } while (Atomics.CompareExchange(ref barrierRef, 1, 0) != 0);
         }
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private void LeaveWriteBarrier() 
+        => Atomics.Write(ref _writeBarrier, 0);
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private void WriteCache(ulong framestamp, T result)
+    {
+        EnterWriteBarrier();
         try
         {
             _cache.Value = (framestamp, result);
         }
         finally
         {
-            Atomics.Write(ref barrierRef, 0);
+            LeaveWriteBarrier();
         }
     }
 
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public override void ClearCache() => _cache.Value = default;
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public override void ClearCache()
+    {
+        EnterWriteBarrier();
+        try
+        {
+            _cache.Value = default;
+        }
+        finally
+        {
+            LeaveWriteBarrier();
+        }
+    }
 }
