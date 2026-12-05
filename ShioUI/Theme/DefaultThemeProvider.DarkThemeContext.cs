@@ -44,7 +44,7 @@ partial class DefaultThemeProvider
                 value: ThemedColorFactory.CreateBuilder(new D2D1ColorF(64, 64, 64))
                     .WithVariant(WindowMaterial.MicaAlt, Color.Transparent)
                     .WithVariant(WindowMaterial.Mica, Color.Transparent)
-                    .WithVariant(WindowMaterial.Acrylic, new D2D1ColorF(64, 64, 64, 72))
+                    .WithVariant(WindowMaterial.Acrylic, new D2D1ColorF(64, 64, 64, 145))
                     .WithVariant(WindowMaterial.Gaussian, new D2D1ColorF(64, 64, 64, 145))
                     .WithVariant(WindowMaterial.Integrated, new D2D1ColorF(40, 40, 40, 96))
                     .Build());
