@@ -65,21 +65,21 @@
 	</ItemGroup>
 	
 	<ItemGroup>
-		<PackageReference Include="Costura.Fody" Version="6.0.0">
+		<PackageReference Include="Costura.Fody" Version="6.2.0">
 		  <PrivateAssets>all</PrivateAssets>
 		  <IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Fody" Version="6.9.2">
+		<PackageReference Include="Fody" Version="6.9.3">
 			<PrivateAssets>all</PrivateAssets>
 			<IncludeAssets>compile; runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 		</PackageReference>
-		<PackageReference Include="Absence.Fody" Version="2.0.10">
+		<PackageReference Include="Absence.Fody" Version="2.0.11">
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-		<PackageReference Include="InlineIL.Fody" Version="1.10.0">
+		<PackageReference Include="InlineIL.Fody" Version="1.10.2">
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-		<PackageReference Include="InlineMethod.Fody" Version="0.8.7">
+		<PackageReference Include="InlineMethod.Fody" Version="0.8.9">
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
 		<PackageReference Include="LocalsInit.Fody" Version="1.1.0">
