@@ -25,7 +25,7 @@ public abstract class LayoutNodeBase
     public abstract void ClearCache();
 }
 
-public abstract class LayoutNodeBase<T> : LayoutNodeBase where T : unmanaged
+public closed class LayoutNodeBase<T> : LayoutNodeBase where T : unmanaged
 {
     private StateTiny.SingleWriter<(ulong Framestamp, T Result)> _cache;
     private nuint _writeBarrier;
