@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
+using RiceTea.Core;
 using RiceTea.Core.Extensions;
 using RiceTea.Core.Helpers;
 
@@ -92,11 +93,13 @@ partial class CacheStore<T>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public void Dispose()
         {
-            Node? node = _node;
+            Node? node = Cells.Exchange(ref _node, null);
             if (node is null)
                 return;
-            _node = node;
-            node.Owner!.Dereference(node);
+
+            CacheStore<T>? owner = node.Owner;
+            DebugHelper.ThrowIf(owner is null);
+            owner.Dereference(node);
         }
 
         [StructLayout(LayoutKind.Auto)]
