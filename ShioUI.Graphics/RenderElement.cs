@@ -24,7 +24,7 @@ public abstract partial class RenderElement : ICheckableDisposable
         _needRefresh = UnsafeHelper.GetMaxValue<nuint>();
     }
 
-    public Lock.Scope EnterSyncScope() => _syncLock.EnterScope();
+    protected Lock.Scope EnterSyncScope() => _syncLock.EnterScope();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     protected void FreezeUpdate()
