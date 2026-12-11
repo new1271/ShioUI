@@ -11,6 +11,7 @@ using RiceTea.Core.Helpers;
 using RiceTea.Core.Threading;
 
 using ShioUI.Traits;
+using ShioUI.Windows;
 
 namespace ShioUI.Utils;
 
@@ -154,11 +155,31 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
     public void Clear()
     {
         using var scope = EnterLockScope();
-        _filters.Clear();
-        _list.Clear();
 
-        Changed?.Invoke(this, EventArgs.Empty);
-        _activeView.GetValueDirectly()?.OnChanged();
+        Dictionary<UIElement, bool> filters = _filters;
+        List<UIElement> list = _list;
+        bool anyRemoved = list.Count > 0, anyActiveRemoved = false;
+        try
+        {
+            CoreWindow window = _owner.RootWindow;
+            foreach (UIElement element in list)
+            {
+                if (filters.TryGetValue(element, out bool active) && active)
+                    anyActiveRemoved = true;
+                element.Parent = window;
+            }
+        }
+        finally
+        {
+            list.Clear();
+            filters.Clear();
+        }
+        if (anyRemoved)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+            if (anyActiveRemoved)
+                _activeView.GetValueDirectly()?.OnChanged();
+        }
     }
 
     public bool Contains(UIElement item)

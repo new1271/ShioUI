@@ -11,6 +11,7 @@ using RiceTea.Core.Helpers;
 using RiceTea.Core.Threading;
 
 using ShioUI.Traits;
+using ShioUI.Windows;
 
 namespace ShioUI.Utils;
 
@@ -22,6 +23,8 @@ public sealed partial class UIElementCollection : ICollection, ICollection<UIEle
     private readonly IElementContainer _owner;
 
     private nuint _disposed;
+
+    public event EventHandler? Changed;
 
     public bool IsDisposed => Atomics.Read(ref _disposed) != default;
 
@@ -61,6 +64,7 @@ public sealed partial class UIElementCollection : ICollection, ICollection<UIEle
             return;
         _list.Add(element);
         element.Parent = _owner;
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -76,6 +80,7 @@ public sealed partial class UIElementCollection : ICollection, ICollection<UIEle
         List<UIElement> list = _list;
         ref readonly UIElement elementsRef = ref UnsafeHelper.GetArrayDataReference(elements);
 
+        bool anyAdded = false;
         int i = 0;
         do
         {
@@ -84,7 +89,11 @@ public sealed partial class UIElementCollection : ICollection, ICollection<UIEle
                 continue;
             list.Add(element);
             element.Parent = owner;
+            anyAdded = true;
         } while (++i < length);
+
+        if (anyAdded)
+            Changed?.Invoke(this, EventArgs.Empty);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -97,20 +106,39 @@ public sealed partial class UIElementCollection : ICollection, ICollection<UIEle
         using var scope = EnterLockScope();
         HashSet<UIElement> filters = _filters;
         List<UIElement> list = _list;
+        bool anyAdded = false;
         foreach (UIElement element in rentScope)
         {
             if (!filters.Add(element))
                 continue;
             list.Add(element);
             element.Parent = owner;
+            anyAdded = true;
         }
+
+        if (anyAdded)
+            Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public void Clear()
     {
         using var scope = EnterLockScope();
         _filters.Clear();
-        _list.Clear();
+
+        List<UIElement> list = _list;
+        bool anyRemoved = list.Count > 0;
+        try
+        {
+            CoreWindow window = _owner.RootWindow;
+            foreach (UIElement element in list)
+                element.Parent = window;
+        }
+        finally
+        {
+            list.Clear();
+        }
+        if (anyRemoved)
+            Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public bool Contains(UIElement item)
@@ -136,6 +164,8 @@ public sealed partial class UIElementCollection : ICollection, ICollection<UIEle
         bool check = _list.Remove(element);
         DebugHelper.ThrowUnless(check);
         element.Parent = _owner.RootWindow;
+
+        Changed?.Invoke(this, EventArgs.Empty);
         return true;
     }
 
