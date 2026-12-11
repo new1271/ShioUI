@@ -38,11 +38,15 @@ partial class UIElement
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         set
         {
-            if (ReferenceEquals(Atomics.Exchange(ref _parent, value), value))
+            using Lock.Scope scope = EnterSyncScope();
+
+            IElementContainer parent = Atomics.Read(ref _parent);
+            if (ReferenceEquals(parent, value))
                 return;
-            InvalidateLayout();
+            Atomics.Write(ref _parent, value);
+
             ResetRenderCheckFramestamp();
-            Update();
+            InvalidateLayout();
         }
     }
 
