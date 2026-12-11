@@ -60,9 +60,9 @@ public sealed partial class Group : UIElement, IAppendableElementContainer
 
     bool IElementContainer.IsBackgroundOpaque(UIElement element) => IsBackgroundOpaque();
 
-    IEnumerable<UIElement?> IElementContainer.GetAllElements() => _children;
+    IEnumerable<UIElement?> IElementContainer.GetActiveElements() => _children.ActiveElements;
 
-    IEnumerable<UIElement?> IElementContainer.GetActiveElements() => _children;
+    IEnumerable<UIElement?> IElementContainer.GetAllElements() => _children.AllElements;
 
     void IElementContainer.RenderBackground(UIElement element, in RegionalRenderingContext context)
     {

@@ -51,32 +51,26 @@ partial class UIElementActiveCollection
             return filters.TryGetValue(item, out bool active) && active;
         }
 
-        public void CopyTo(Array array, int index)
-        {
-            if (array is not UIElement[] typedArray)
-            {
-                ArgumentException.Throw("Array must be of type UIElement[].", nameof(array));
-                return;
-            }
-
-            CopyTo(typedArray, index);
-        }
-
         public void CopyTo(UIElement[] array, int arrayIndex)
         {
+            ArgumentOutOfRangeException.ThrowIfLessThan(arrayIndex, 0);
+            ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(arrayIndex, array.Length);
+
             UIElementActiveCollection owner = _owner;
             Dictionary<UIElement, bool> filters = owner._filters;
 
             using Lock.Scope scope = owner.EnterLockScope();
-            using PooledList<UIElement> activeElements = new PooledList<UIElement>();
 
+            int i = arrayIndex, length = array.Length;
             foreach (KeyValuePair<UIElement, bool> pair in filters)
             {
                 if (pair.Value)
-                    activeElements.Add(pair.Key);
+                {
+                    array[i] = pair.Key;
+                    if (++i >= length)
+                        return;
+                }
             }
-
-            activeElements.CopyTo(array, arrayIndex);
         }
 
         public Enumerator GetEnumerator() => new Enumerator(this);

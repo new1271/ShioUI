@@ -15,7 +15,7 @@ using ShioUI.Windows;
 
 namespace ShioUI.Utils;
 
-public sealed partial class UIElementActiveCollection : ICollection, ICollection<UIElement>, ILockableEnumerable<UIElement>, ICheckableDisposable
+public sealed partial class UIElementActiveCollection : ICollection<UIElement>, ILockableEnumerable<UIElement>, ICheckableDisposable
 {
     private readonly Dictionary<UIElement, bool> _filters = new Dictionary<UIElement, bool>();
     private readonly List<UIElement> _list = new List<UIElement>();
@@ -230,21 +230,11 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
 
     bool ICollection<UIElement>.IsReadOnly => false;
 
-    object ICollection.SyncRoot => this;
-
-    bool ICollection.IsSynchronized => false;
-
     IEnumerator<UIElement> ILockableEnumerable<UIElement>.GetEnumeratorWithoutLock() => _list.GetEnumerator();
 
     IEnumerator<UIElement> IEnumerable<UIElement>.GetEnumerator() => GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-
-    void ICollection.CopyTo(Array array, int index)
-    {
-        using var scope = EnterLockScope();
-        ((ICollection)_list).CopyTo(array, index);
-    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void DisposeCore(bool disposing)

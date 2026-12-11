@@ -1,6 +1,9 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
+
+using RiceTea.Core;
 
 namespace ShioUI.Utils;
 
@@ -11,8 +14,8 @@ partial class UIElementActiveCollection
         private sealed class EnumeratorNoLock : IEnumerator<UIElement>
         {
             private readonly UIElementActiveCollection _owner;
-            private readonly List<UIElement>.Enumerator _enumerator;
 
+            private List<UIElement>.Enumerator _enumerator;
             private UIElement? _current;
 
             public EnumeratorNoLock(ActiveElementsView collection)
@@ -29,7 +32,7 @@ partial class UIElementActiveCollection
             public bool MoveNext()
             {
                 Dictionary<UIElement, bool> filters = _owner._filters;
-                List<UIElement>.Enumerator enumerator = _enumerator;
+                ref List<UIElement>.Enumerator enumerator = ref _enumerator;
                 while (enumerator.MoveNext())
                 {
                     UIElement current = enumerator.Current;
@@ -46,7 +49,7 @@ partial class UIElementActiveCollection
 
             public void Reset()
             {
-                ((IDisposable)_enumerator).Dispose();
+                ((IEnumerator<UIElement>)_enumerator).Reset();
                 _current = null;
             }
 

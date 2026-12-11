@@ -64,9 +64,9 @@ public sealed partial class PopupContainer : PopupElementBase, IAppendableElemen
         return true;
     }
 
-    IEnumerable<UIElement?> IElementContainer.GetAllElements() => _children;
+    IEnumerable<UIElement?> IElementContainer.GetActiveElements() => _children.ActiveElements;
 
-    IEnumerable<UIElement?> IElementContainer.GetActiveElements() => _children;
+    IEnumerable<UIElement?> IElementContainer.GetAllElements() => _children.AllElements;
 
     private void Children_Changed(object? sender, EventArgs e) => Window.Refresh();
 

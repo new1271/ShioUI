@@ -14,8 +14,8 @@ partial class UIElementActiveCollection
         public struct Enumerator : IEnumerator<UIElement>
         {
             private readonly UIElementActiveCollection _owner;
-            private readonly List<UIElement>.Enumerator _enumerator;
 
+            private List<UIElement>.Enumerator _enumerator;
             private UIElement? _current;
 
             public Enumerator(ActiveElementsView collection)
@@ -37,13 +37,13 @@ partial class UIElementActiveCollection
                 using Lock.Scope scope = _owner.EnterLockScope();
 
                 Dictionary<UIElement, bool> filters = _owner._filters;
-                List<UIElement>.Enumerator enumerator = _enumerator;
+                ref List<UIElement>.Enumerator enumerator = ref _enumerator;
                 while (enumerator.MoveNext())
                 {
                     UIElement current = enumerator.Current;
                     if (filters.TryGetValue(current, out bool active) && active)
                     {
-                        Atomics.Write(ref _current, enumerator.Current);
+                        Atomics.Write(ref _current, current);
                         return true;
                     }
                 }
@@ -56,7 +56,7 @@ partial class UIElementActiveCollection
             {
                 using Lock.Scope scope = _owner.EnterLockScope();
 
-                ((IDisposable)_enumerator).Dispose();
+                ((IEnumerator<UIElement>)_enumerator).Reset();
                 Atomics.Write(ref _current, null);
             }
 
