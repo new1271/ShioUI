@@ -578,24 +578,28 @@ partial class CoreWindow : IRenderable, IRenderWindow
 
         ulong framestamp = GlobalFramestamp.Generate();
         Atomics.Write(ref _themeFramestamp, framestamp);
-        ApplyThemeToAllElements(new ApplyThemeInformation(provider, framestamp));
+        ApplyThemeInformation information = new ApplyThemeInformation(provider, framestamp);
+        ApplyThemeToAllElements(information);
+        ApplyThemeToOverlayElement(information);
     }
 
     protected virtual void ApplyThemeToAllElements(in ApplyThemeInformation information)
     {
-        using (CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope())
-            UIElementHelper.ApplyThemeToElementsUnsafe(information, in scope.GetReferenceOfFirstElement(), scope.Count);
-
-        UIElementHelper.ApplyThemeToElement(information, GetOverlayElement());
+        using CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope();
+        UIElementHelper.ApplyThemeToElementsUnsafe(information, in scope.GetReferenceOfFirstElement(), scope.Count);
     }
 
     protected virtual void ApplyThemeToActiveElementsIfNeeded(in ApplyThemeInformation information)
     {
-        using (CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope())
-            UIElementHelper.ApplyThemeToElementsIfNeededUnsafe(information, in scope.GetReferenceOfFirstElement(), scope.Count);
-
-        UIElementHelper.ApplyThemeToElement(information, GetOverlayElement());
+        using CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope();
+        UIElementHelper.ApplyThemeToElementsIfNeededUnsafe(information, in scope.GetReferenceOfFirstElement(), scope.Count);
     }
+
+    private void ApplyThemeToOverlayElement(in ApplyThemeInformation information) 
+        => UIElementHelper.ApplyThemeToElement(information, GetOverlayElement());
+
+    private void ApplyThemeToOverlayElementIfNeeded(in ApplyThemeInformation information)
+        => UIElementHelper.ApplyThemeToElementIfNeeded(information, GetOverlayElement());
 
     public virtual Point PageToWindow(Point point) => GraphicsUtils.PointToPage(PageLocation, point);
 
@@ -997,7 +1001,11 @@ partial class CoreWindow : IRenderable, IRenderWindow
                     }
 
                     if (renderResult >= RenderResult.ThemeDesync && _resourceProvider is IThemeResourceProvider resourceProvider)
-                        ApplyThemeToActiveElementsIfNeeded(new ApplyThemeInformation(resourceProvider, data.ThemeFramestamp));
+                    {
+                        ApplyThemeInformation information = new ApplyThemeInformation(resourceProvider, data.ThemeFramestamp);
+                        ApplyThemeToActiveElementsIfNeeded(information);
+                        ApplyThemeToOverlayElementIfNeeded(information);
+                    }
 
                     RenderingFlags flags = controller.GetAndResetRenderingFlags(); // 反正都要二次重繪，那就在拉取一次最新的渲染旗標並重置，以減少過度渲染的機會
                     if (flags.HasResize())
