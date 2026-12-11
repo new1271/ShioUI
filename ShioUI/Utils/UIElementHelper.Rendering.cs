@@ -13,18 +13,6 @@ using ShioUI.Traits;
 
 namespace ShioUI.Utils;
 
-public readonly record struct RenderInformation(bool IgnoreNeedRefresh, ulong ThemeFramestamp, 
-    ulong LayoutFramestamp, ulong LastRenderFramestamp, ulong CurrentRenderFramestamp);
-
-// Incremental result enum
-public enum RenderResult : uint
-{
-    Successed = 0,
-    RenderDesync = 1,
-    LayoutDesync = 2,
-    ThemeDesync = 3
-}
-
 partial class UIElementHelper
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

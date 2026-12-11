@@ -5,6 +5,10 @@ using ShioUI.Theme;
 namespace ShioUI;
 
 [StructLayout(LayoutKind.Auto)]
+public readonly record struct RenderInformation(bool IgnoreNeedRefresh, ulong ThemeFramestamp,
+    ulong LayoutFramestamp, ulong LastRenderFramestamp, ulong CurrentRenderFramestamp);
+
+[StructLayout(LayoutKind.Auto)]
 public readonly record struct RecalculateLayoutInformation(ulong Framestamp);
 
 [StructLayout(LayoutKind.Auto)]
