@@ -20,8 +20,11 @@ partial class UIElementActiveCollection
 
             public Enumerator(ActiveElementsView collection)
             {
-                _owner = collection._owner;
-                _enumerator = collection._owner._list.GetEnumerator();
+                UIElementActiveCollection owner = collection._owner;
+                _owner = owner;
+
+                using (owner.EnterLockScope())
+                    _enumerator = owner._list.GetEnumerator();
             }
 
             public readonly UIElement Current

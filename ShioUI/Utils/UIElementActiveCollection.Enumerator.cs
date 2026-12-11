@@ -16,10 +16,12 @@ partial class UIElementActiveCollection
 
         private UIElement? _current;
 
-        public Enumerator(UIElementActiveCollection collection)
+        public Enumerator(UIElementActiveCollection owner)
         {
-            _owner = collection;
-            _enumerator = collection._list.GetEnumerator();
+            _owner = owner;
+
+            using (owner.EnterLockScope())
+                _enumerator = owner._list.GetEnumerator();
         }
 
         public readonly UIElement Current
