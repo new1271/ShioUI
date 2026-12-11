@@ -14,25 +14,27 @@ using ShioUI.Traits;
 
 namespace ShioUI.Utils;
 
-public sealed class UIElementCollection : ICollection, ICollection<UIElement>, ILockable, IDisposable
+public sealed partial class UIElementCollection : ICollection, ICollection<UIElement>, ILockableEnumerable<UIElement>, ICheckableDisposable
 {
     private readonly HashSet<UIElement> _filters = new HashSet<UIElement>();
     private readonly List<UIElement> _list = new List<UIElement>();
     private readonly Lock _lock = new Lock();
     private readonly IElementContainer _owner;
 
-    private bool _disposed;
+    private nuint _disposed;
 
-    public UIElementCollection(IElementContainer owner) => _owner = owner;
+    public bool IsDisposed => Atomics.Read(ref _disposed) != default;
 
     public int Count
     {
         get
         {
-            lock (_lock)
-                return _filters.Count;
+            using var scope = EnterLockScope();
+            return _filters.Count;
         }
     }
+
+    public UIElementCollection(IElementContainer owner) => _owner = owner;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Lock.Scope EnterLockScope() => _lock.EnterScope();
@@ -123,7 +125,7 @@ public sealed class UIElementCollection : ICollection, ICollection<UIElement>, I
         _list.CopyTo(array, arrayIndex);
     }
 
-    public IEnumerator<UIElement> GetEnumerator() => _list.GetEnumerator();
+    public Enumerator GetEnumerator() => new Enumerator(this);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool Remove(UIElement element)
@@ -143,6 +145,10 @@ public sealed class UIElementCollection : ICollection, ICollection<UIElement>, I
 
     bool ICollection.IsSynchronized => false;
 
+    IEnumerator<UIElement> ILockableEnumerable<UIElement>.GetEnumeratorWithoutLock() => _list.GetEnumerator();
+
+    IEnumerator<UIElement> IEnumerable<UIElement>.GetEnumerator() => GetEnumerator();
+
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
     void ICollection.CopyTo(Array array, int index)
@@ -154,16 +160,20 @@ public sealed class UIElementCollection : ICollection, ICollection<UIElement>, I
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void DisposeCore(bool disposing)
     {
-        if (Cells.Exchange(ref _disposed, true))
+        if (Atomics.Exchange(ref _disposed, UnsafeHelper.GetMaxValue<nuint>()) != 0)
             return;
+
+        using var scope = EnterLockScope();
         if (disposing)
         {
-            using var scope = EnterLockScope();
             foreach (UIElement element in _list)
                 element.Dispose();
         }
-        _filters.Clear();
-        _list.Clear();
+        else
+        {
+            _filters.Clear();
+            _list.Clear();
+        }
     }
 
     ~UIElementCollection() => DisposeCore(disposing: false);
