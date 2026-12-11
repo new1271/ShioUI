@@ -96,9 +96,11 @@ public sealed partial class TextBox : ScrollableElementBase, IInputMethodHandler
         _imeEnabled = ime is not null;
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
     {
-        base.ApplyThemeCore(provider, framestamp);
+		IThemeResourceProvider provider = information.ResourceProvider;
+
+		base.ApplyThemeCore(information);
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
         _fontName = provider.FontName;
         DisposeHelper.SwapDispose(ref _layout);

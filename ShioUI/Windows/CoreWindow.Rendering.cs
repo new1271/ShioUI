@@ -578,20 +578,23 @@ partial class CoreWindow : IRenderable, IRenderWindow
 
         ulong framestamp = GlobalFramestamp.Generate();
         Atomics.Write(ref _themeFramestamp, framestamp);
-        UIElementHelper.ApplyThemeToElement(provider, GetOverlayElement(), framestamp);
-        ApplyThemeToAllElements(provider, framestamp);
+        ApplyThemeToAllElements(new ApplyThemeInformation(provider, framestamp));
     }
 
-    protected virtual void ApplyThemeToAllElements(IThemeResourceProvider provider, ulong framestamp)
+    protected virtual void ApplyThemeToAllElements(in ApplyThemeInformation information)
     {
-        using CacheStore<UIElement?>.Scope scope = EnterAllElementsCacheScope();
-        UIElementHelper.ApplyThemeToElementsUnsafe(provider, in scope.GetReferenceOfFirstElement(), scope.Count, framestamp);
+        using (CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope())
+            UIElementHelper.ApplyThemeToElementsUnsafe(information, in scope.GetReferenceOfFirstElement(), scope.Count);
+
+        UIElementHelper.ApplyThemeToElement(information, GetOverlayElement());
     }
 
-    private void ApplyThemeToActiveElementsIfNeeded(IThemeResourceProvider provider, ulong framestamp)
+    protected virtual void ApplyThemeToActiveElementsIfNeeded(in ApplyThemeInformation information)
     {
-        using CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope();
-        UIElementHelper.ApplyThemeToElementsIfNeededUnsafe(provider, in scope.GetReferenceOfFirstElement(), scope.Count, framestamp);
+        using (CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope())
+            UIElementHelper.ApplyThemeToElementsIfNeededUnsafe(information, in scope.GetReferenceOfFirstElement(), scope.Count);
+
+        UIElementHelper.ApplyThemeToElement(information, GetOverlayElement());
     }
 
     public virtual Point PageToWindow(Point point) => GraphicsUtils.PointToPage(PageLocation, point);
@@ -993,6 +996,9 @@ partial class CoreWindow : IRenderable, IRenderWindow
                         }
                     }
 
+                    if (renderResult >= RenderResult.ThemeDesync && _resourceProvider is IThemeResourceProvider resourceProvider)
+                        ApplyThemeToActiveElementsIfNeeded(new ApplyThemeInformation(resourceProvider, data.ThemeFramestamp));
+
                     RenderingFlags flags = controller.GetAndResetRenderingFlags(); // 反正都要二次重繪，那就在拉取一次最新的渲染旗標並重置，以減少過度渲染的機會
                     if (flags.HasResize())
                     {
@@ -1002,9 +1008,6 @@ partial class CoreWindow : IRenderable, IRenderWindow
                     }
                     else
                     {
-                        if (renderResult >= RenderResult.ThemeDesync && _resourceProvider is IThemeResourceProvider resourceProvider)
-                            ApplyThemeToActiveElementsIfNeeded(resourceProvider, data.ThemeFramestamp);
-
                         ulong framestamp = GlobalFramestamp.Generate();
                         data.LayoutFramestamp = framestamp;
                         RecalculatePageLayout(pageSize, new(framestamp));

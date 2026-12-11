@@ -1,33 +1,38 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
+
+using RiceTea.Core;
 
 namespace ShioUI.Utils;
 
 partial class UIElementActiveCollection
 {
-    partial class ActiveView
+    partial class ActiveElementsView
     {
-        private sealed class EnumeratorNoLock : IEnumerator<UIElement>
+        public struct Enumerator : IEnumerator<UIElement>
         {
             private readonly UIElementActiveCollection _owner;
             private readonly List<UIElement>.Enumerator _enumerator;
 
             private UIElement? _current;
 
-            public EnumeratorNoLock(ActiveView collection)
+            public Enumerator(ActiveElementsView collection)
             {
                 _owner = collection._owner;
                 _enumerator = collection._owner._list.GetEnumerator();
             }
 
-            public UIElement Current
-                => _current ?? InvalidOperationException.Throw<UIElement>("Enumeration has either not started or has already finished.");
+            public readonly UIElement Current
+                => Atomics.Read(in _current) ?? InvalidOperationException.Throw<UIElement>("Enumeration has either not started or has already finished.");
 
-            object IEnumerator.Current => Current;
+            readonly object IEnumerator.Current => Current;
 
             public bool MoveNext()
             {
+                using Lock.Scope scope = _owner.EnterLockScope();
+
                 Dictionary<UIElement, bool> filters = _owner._filters;
                 List<UIElement>.Enumerator enumerator = _enumerator;
                 while (enumerator.MoveNext())
@@ -35,25 +40,29 @@ partial class UIElementActiveCollection
                     UIElement current = enumerator.Current;
                     if (filters.TryGetValue(current, out bool active) && active)
                     {
-                        _current = enumerator.Current;
+                        Atomics.Write(ref _current, enumerator.Current);
                         return true;
                     }
                 }
 
-                _current = null;
+                Atomics.Write(ref _current, null);
                 return false;
             }
 
             public void Reset()
             {
+                using Lock.Scope scope = _owner.EnterLockScope();
+
                 ((IDisposable)_enumerator).Dispose();
-                _current = null;
+                Atomics.Write(ref _current, null);
             }
 
             public void Dispose()
             {
+                using Lock.Scope scope = _owner.EnterLockScope();
+
                 _enumerator.Dispose();
-                _current = null;
+                Atomics.Write(ref _current, null);
             }
         }
     }

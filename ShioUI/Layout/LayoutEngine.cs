@@ -39,7 +39,7 @@ public sealed class LayoutEngine : ILayoutEngine
         if (element is null || pageSize.Width < 0 || pageSize.Height < 0)
             return;
         QueueElement(element, information);
-        RecalculateLayoutInternal(pageSize, information.LayoutFramestamp);
+        RecalculateLayoutInternal(pageSize, information.Framestamp);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -50,7 +50,7 @@ public sealed class LayoutEngine : ILayoutEngine
         QueueElements(elements, information);
         if (_elementDict.Count <= 0)
             return;
-        RecalculateLayoutInternal(pageSize, information.LayoutFramestamp);
+        RecalculateLayoutInternal(pageSize, information.Framestamp);
     }
 
     public void RecalculateLayoutUnsafe(Size pageSize, ref readonly UIElement? elementsRef, int count, in RecalculateLayoutInformation information)
@@ -60,7 +60,7 @@ public sealed class LayoutEngine : ILayoutEngine
         QueueElementsUnsafe(in elementsRef, count, information);
         if (_elementDict.Count <= 0)
             return;
-        RecalculateLayoutInternal(pageSize, information.LayoutFramestamp);
+        RecalculateLayoutInternal(pageSize, information.Framestamp);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -207,8 +207,6 @@ public sealed class LayoutEngine : ILayoutEngine
         Dictionary<UIElement, ArraySegment<LayoutNode?>> elementDict = _elementDict;
         ArraySegment<LayoutNode?> segment = default;
 
-        element.EnsureThemeIsApplied();
-
         for (LayoutProperty prop = LayoutProperty.Left; prop < LayoutProperty._Last; prop++)
         {
             LayoutNode? expression = element.GetLayoutExpression(prop);
@@ -223,7 +221,7 @@ public sealed class LayoutEngine : ILayoutEngine
             array!.AsUnsafeRef()[segment.Offset + (int)prop] = expression;
         }
         if (segment.Array is null)
-            element.RefreshLayout(information.LayoutFramestamp);
+            element.RefreshLayout(information.Framestamp);
         else
             elementDict[element] = segment;
         if (element is IElementContainer container)

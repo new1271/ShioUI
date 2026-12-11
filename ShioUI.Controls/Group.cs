@@ -16,12 +16,13 @@ namespace ShioUI.Controls;
 public sealed partial class Group : UIElement, IAppendableElementContainer
 {
     private static readonly string _backBrushName = "back";
-    private readonly UIElementCollection _children;
+    private readonly UIElementActiveCollection _children;
 
     private D2D1Brush? _backBrush;
     private nuint _hasBackground;
 
-    public Group(IElementContainer parent, string? themePrefix = null) : base(parent, themePrefix ?? string.Empty) => _children = new UIElementCollection(this);
+    public Group(IElementContainer parent, string? themePrefix = null) : base(parent, themePrefix ?? string.Empty) 
+        => _children = new UIElementActiveCollection(this).RegisterWindowRefreshWhenActiveElementsChanged();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void AddChild(UIElement element) => _children.Add(element);
@@ -35,15 +36,17 @@ public sealed partial class Group : UIElement, IAppendableElementContainer
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveChild(UIElement element) => _children.Remove(element);
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
     {
+        IThemeResourceProvider provider = information.ResourceProvider;
+
         string themePrefix = ThemePrefix;
         if (StringHelper.IsNullOrEmpty(themePrefix))
             DisposeHelper.SwapDispose(ref _backBrush);
         else
             UIElementHelper.ApplyThemeBrush(provider, ref _backBrush, _backBrushName, themePrefix); 
         
-        UIElementHelper.ApplyThemeToElements(provider, _children, framestamp);
+        UIElementHelper.ApplyThemeToElements(information, _children);
     }
 
     protected override bool RenderCore(in RegionalRenderingContext context)

@@ -32,8 +32,8 @@ public sealed partial class ProgressBar : UIElement
         _maximum = 100.0f;
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
-        => UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
+        => UIElementHelper.ApplyThemeBrushesUnsafe(information.ResourceProvider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
 
     protected override bool IsBackgroundOpaqueCore() => GraphicsUtils.CheckBrushIsSolid(
         UnsafeHelper.AddTypedOffset(ref UnsafeHelper.GetArrayDataReference(_brushes), (nuint)Brush.BackBrush));

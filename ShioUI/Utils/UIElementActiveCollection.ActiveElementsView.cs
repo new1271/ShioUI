@@ -10,15 +10,13 @@ namespace ShioUI.Utils;
 
 partial class UIElementActiveCollection
 {
-    public sealed partial class ActiveView : ICollection, ICollection<UIElement>, ILockableEnumerable<UIElement>
+    public sealed partial class ActiveElementsView : IReadOnlyCollection<UIElement>, ILockableEnumerable<UIElement>
     {
         public event EventHandler? Changed;
 
         private readonly UIElementActiveCollection _owner;
 
-        public ActiveView(UIElementActiveCollection owner) => _owner = owner;
-
-        public Lock.Scope EnterLockScope() => _owner.EnterLockScope();
+        public UIElementActiveCollection Owner => _owner;
 
         public int Count
         {
@@ -38,31 +36,11 @@ partial class UIElementActiveCollection
             }
         }
 
+        public ActiveElementsView(UIElementActiveCollection owner) => _owner = owner;
+
+        public Lock.Scope EnterLockScope() => _owner.EnterLockScope();
+
         internal void OnChanged() => Changed?.Invoke(this, EventArgs.Empty);
-
-        public void Add(UIElement item) => _owner.Add(item, active: true);
-
-        public void Clear()
-        {
-            UIElementActiveCollection owner = _owner;
-            Dictionary<UIElement, bool> filters = owner._filters;
-            List<UIElement> list = owner._list;
-
-            using Lock.Scope scope = owner.EnterLockScope();
-            using PooledList<UIElement> activeElements = new PooledList<UIElement>();
-
-            foreach (KeyValuePair<UIElement, bool> pair in filters)
-            {
-                if (pair.Value)
-                    activeElements.Add(pair.Key);
-            }
-
-            foreach (UIElement element in activeElements)
-            {
-                filters.Remove(element);
-                list.Remove(element);
-            }
-        }
 
         public bool Contains(UIElement item)
         {
@@ -102,27 +80,6 @@ partial class UIElementActiveCollection
         }
 
         public Enumerator GetEnumerator() => new Enumerator(this);
-
-        public bool Remove(UIElement item)
-        {
-            UIElementActiveCollection owner = _owner;
-            Dictionary<UIElement, bool> filters = owner._filters;
-            using Lock.Scope scope = owner.EnterLockScope();
-
-            if (filters.TryGetValue(item, out bool active) && active)
-            {
-                filters.Remove(item);
-                owner._list.Remove(item);
-                return true;
-            }
-            return false;
-        }
-
-        bool ICollection<UIElement>.IsReadOnly => false;
-
-        object ICollection.SyncRoot => this;
-
-        bool ICollection.IsSynchronized => false;
 
         IEnumerator<UIElement> ILockableEnumerable<UIElement>.GetEnumeratorWithoutLock() => new EnumeratorNoLock(this);
 

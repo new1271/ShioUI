@@ -19,7 +19,7 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
 {
     private readonly Dictionary<UIElement, bool> _filters = new Dictionary<UIElement, bool>();
     private readonly List<UIElement> _list = new List<UIElement>();
-    private readonly LazyTiny<ActiveView, UIElementActiveCollection> _activeView;
+    private readonly ActiveElementsView _activeView;
     private readonly Lock _lock = new Lock();
     private readonly IElementContainer _owner;
 
@@ -38,14 +38,31 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
         }
     }
 
-    public ActiveView ActiveElements => _activeView.Value;
+    public ActiveElementsView ActiveElements => _activeView;
 
     public UIElementActiveCollection AllElements => this;
+
+    public IElementContainer Owner => _owner;
 
     public UIElementActiveCollection(IElementContainer owner)
     {
         _owner = owner;
-        _activeView = new((owner) => new ActiveView(owner), this, LazyThreadSafetyMode.PublicationOnly);
+        _activeView = new ActiveElementsView(this);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public UIElementActiveCollection RegisterWindowRefreshWhenActiveElementsChanged()
+    {
+        ActiveElements.Changed += EventHandler;
+        return this;
+
+        static void EventHandler(object? sender, EventArgs e)
+        {
+            if (sender is not ActiveElementsView view)
+                return;
+
+            view.Owner.Owner.RootWindow.Refresh();
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -78,7 +95,7 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
         element.Parent = _owner;
         Changed?.Invoke(this, EventArgs.Empty);
         if (active)
-            _activeView.GetValueDirectly()?.OnChanged();
+            _activeView.OnChanged();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -89,7 +106,7 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
         if (filters.TryGetValue(element, out bool currentActive) && currentActive != active)
         {
             filters[element] = active;
-            _activeView.GetValueDirectly()?.OnChanged();
+            _activeView.OnChanged();
         }
     }
 
@@ -122,7 +139,7 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
             return;
 
         Changed?.Invoke(this, EventArgs.Empty);
-        _activeView.GetValueDirectly()?.OnChanged();
+        _activeView.OnChanged();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -149,7 +166,7 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
             return;
 
         Changed?.Invoke(this, EventArgs.Empty);
-        _activeView.GetValueDirectly()?.OnChanged();
+        _activeView.OnChanged();
     }
 
     public void Clear()
@@ -178,7 +195,7 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
         {
             Changed?.Invoke(this, EventArgs.Empty);
             if (anyActiveRemoved)
-                _activeView.GetValueDirectly()?.OnChanged();
+                _activeView.OnChanged();
         }
     }
 
@@ -207,7 +224,7 @@ public sealed partial class UIElementActiveCollection : ICollection, ICollection
         element.Parent = _owner.RootWindow;
         Changed?.Invoke(this, EventArgs.Empty);
         if (currentActive)
-            _activeView.GetValueDirectly()?.OnChanged();
+            _activeView.OnChanged();
         return true;
     }
 

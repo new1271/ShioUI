@@ -29,8 +29,8 @@ public sealed partial class FontIconButton : ButtonBase
         _icon = null;
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
-        => UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
+        => UIElementHelper.ApplyThemeBrushesUnsafe(information.ResourceProvider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
 
     protected override bool RenderCore(in RegionalRenderingContext context)
     {

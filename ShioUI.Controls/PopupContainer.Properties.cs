@@ -18,7 +18,7 @@ partial class PopupContainer
         get => _children.LastOrDefault();
     }
 
-    public UIElementCollection Children
+    public UIElementActiveCollection Children
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         get => _children;

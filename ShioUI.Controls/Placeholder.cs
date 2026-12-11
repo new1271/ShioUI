@@ -18,13 +18,13 @@ public sealed partial class Placeholder : UIElement
 
     public Placeholder(IElementContainer parent, string? themePrefix = null) : base(parent, themePrefix ?? string.Empty) { }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
     {
         string themePrefix = ThemePrefix;
         if (StringHelper.IsNullOrEmpty(themePrefix))
             DisposeHelper.SwapDispose(ref _backBrush);
         else
-            UIElementHelper.ApplyThemeBrush(provider, ref _backBrush, _backBrushName, themePrefix);
+            UIElementHelper.ApplyThemeBrush(information.ResourceProvider, ref _backBrush, _backBrushName, themePrefix);
     }
 
     protected override bool RenderCore(in RegionalRenderingContext context)

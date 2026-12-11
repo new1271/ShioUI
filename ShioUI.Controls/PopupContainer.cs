@@ -23,19 +23,14 @@ public sealed partial class PopupContainer : PopupElementBase, IAppendableElemen
     };
 
     private readonly D2D1Brush[] _brushes = new D2D1Brush[(int)Brush._Last];
-    private readonly UIElementCollection _children;
+    private readonly UIElementActiveCollection _children;
 
-    public PopupContainer(CoreWindow window) : base(window, "app.control")
-    {
-        UIElementCollection children = new UIElementCollection(this);
-        children.Changed += Children_Changed;
-        _children = children;
-    }
+    public PopupContainer(CoreWindow window) : base(window, "app.control") => _children = new UIElementActiveCollection(this).RegisterWindowRefreshWhenActiveElementsChanged();
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
     {
-        UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
-        UIElementHelper.ApplyThemeToElements(provider, _children, framestamp);
+        UIElementHelper.ApplyThemeBrushesUnsafe(information.ResourceProvider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
+        UIElementHelper.ApplyThemeToElements(information, _children);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

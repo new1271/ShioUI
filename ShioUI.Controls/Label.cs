@@ -53,9 +53,11 @@ public sealed partial class Label : UIElement
         _text = string.Empty;
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
-    {
-        UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
+	{
+		IThemeResourceProvider provider = information.ResourceProvider;
+
+		UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
         _fontName = provider.FontName;
         DisposeHelper.SwapDisposeAtomic(ref _layout);
         Update(RenderObjectUpdateFlags.Format);

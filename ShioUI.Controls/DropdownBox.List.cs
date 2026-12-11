@@ -57,9 +57,11 @@ partial class DropdownBox
             HeightExpression = new DefaultHeightNode(this);
         }
 
-        protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
+        protected override void ApplyThemeCore(in ApplyThemeInformation information)
         {
-            base.ApplyThemeCore(provider, framestamp);
+            IThemeResourceProvider provider = information.ResourceProvider;
+
+            base.ApplyThemeCore(information);
             UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
             DropdownBox parent = _owner;
             using DWriteTextFormat format = TextFormatHelper.CreateTextFormat(TextAlignment.MiddleLeft, provider.FontName, parent.FontSize);

@@ -34,10 +34,11 @@ public sealed partial class ToggleSwitch : LabeledToggleControlBase
 
     public ToggleSwitch(IElementContainer parent) : base(parent, "app.toggleSwitch") { }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
     {
+        IThemeResourceProvider provider = information.ResourceProvider;
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
-        base.ApplyThemeCore(provider, framestamp);
+        base.ApplyThemeCore(information);
     }
 
     protected override int CalculateToggleControlWidthForAutoSizing(int itemHeight) => itemHeight * 2;

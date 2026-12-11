@@ -37,6 +37,27 @@ public sealed partial class UIElementCollection : ICollection, ICollection<UIEle
         }
     }
 
+    public UIElementCollection ActiveElements => this;
+
+    public UIElementCollection AllElements => this;
+
+    public IElementContainer Owner => _owner;
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public UIElementCollection RegisterWindowRefreshWhenActiveElementsChanged()
+    {
+        Changed += EventHandler;
+        return this;
+
+        static void EventHandler(object? sender, EventArgs e)
+        {
+            if (sender is not UIElementCollection collection)
+                return;
+
+            collection.Owner.RootWindow.Refresh();
+        }
+    }
+
     public UIElementCollection(IElementContainer owner) => _owner = owner;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

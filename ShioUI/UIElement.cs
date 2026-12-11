@@ -95,25 +95,6 @@ public abstract partial class UIElement : RenderElement
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    internal void EnsureThemeIsApplied()
-    {
-        if (Atomics.Read(ref _themeContext) is not null)
-            return;
-        IThemeResourceProvider? provider = Window.GetDefaultThemeResourceProvider();
-        if (provider is null)
-            return;
-        lock (_themeAccessLock)
-        {
-            if (ReferenceEquals(_themeResourceProviderReference.Target, provider))
-                return;
-            _themeResourceProviderReference.Target = provider;
-
-            using (EnterSyncScope())
-                ApplyThemeCore(provider, 0);
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void InvalidateLayout()
     {
         Atomics.Write(ref _layoutFramestamp, 0);
@@ -232,35 +213,36 @@ public abstract partial class UIElement : RenderElement
     public virtual void OnSizeChanged() => SizeChanged?.Invoke(this, EventArgs.Empty);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void ApplyTheme(IThemeResourceProvider provider, ulong framestamp)
+    public void ApplyTheme(in ApplyThemeInformation information)
     {
         if (Atomics.Read(ref _themeContext) is not null)
             return;
 
         lock (_themeAccessLock)
         {
-            _themeResourceProviderReference.Target = provider;
+            _themeResourceProviderReference.Target = information.ResourceProvider;
             using (EnterSyncScope())
-                ApplyThemeCore(provider, framestamp);
-            Atomics.Write(ref _themeFramestamp, framestamp);
+                ApplyThemeCore(information);
+            Atomics.Write(ref _themeFramestamp, information.Framestamp);
         }
         Update();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public void ApplyThemeIfNeeded(IThemeResourceProvider provider, ulong framestamp)
+    public void ApplyThemeIfNeeded(in ApplyThemeInformation information)
     {
         if (Atomics.Read(ref _themeContext) is not null)
             return;
 
         lock (_themeAccessLock)
         {
+            ulong framestamp = information.Framestamp;
             if (Atomics.Read(ref _themeFramestamp) == framestamp)
                 return;
 
-            _themeResourceProviderReference.Target = provider;
+            _themeResourceProviderReference.Target = information.ResourceProvider;
             using (EnterSyncScope())
-                ApplyThemeCore(provider, framestamp);
+                ApplyThemeCore(information);
             Atomics.Write(ref _themeFramestamp, framestamp);
         }
         Update();
@@ -279,7 +261,7 @@ public abstract partial class UIElement : RenderElement
             try
             {
                 using (EnterSyncScope())
-                    ApplyThemeCore(provider, 0);
+                    ApplyThemeCore(ApplyThemeInformation.CreateWithoutFramestamp(provider));
             }
             finally
             {
@@ -291,7 +273,7 @@ public abstract partial class UIElement : RenderElement
         Update();
     }
 
-    protected abstract void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp);
+    protected abstract void ApplyThemeCore(in ApplyThemeInformation information);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void SetBoundsCore(in Rectangle value)

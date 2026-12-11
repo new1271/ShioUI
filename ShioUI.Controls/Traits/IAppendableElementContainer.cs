@@ -7,6 +7,7 @@ namespace ShioUI.Controls.Traits;
 public interface IAppendableElementContainer : IElementContainer
 {
     UIElement? FirstChild { get; }
+
     UIElement? LastChild { get; }
 
     void AddChild(UIElement element);

@@ -46,7 +46,7 @@ public sealed partial class GroupBox : UIElement, IAppendableElementContainer
 
     private readonly D2D1Brush[] _brushes = new D2D1Brush[(int)Brush._Last];
     private readonly LayoutNode?[] _autoLayoutDefinitions = new LayoutNode?[2];
-    private readonly UIElementCollection _children;
+    private readonly UIElementActiveCollection _children;
 
     private WeakReference<GroupBox>? _reference;
     private DWriteTextLayout? _titleLayout, _titleDescriptionLayout;
@@ -59,9 +59,7 @@ public sealed partial class GroupBox : UIElement, IAppendableElementContainer
 
     public GroupBox(IElementContainer parent) : base(parent, "app.groupBox")
     {
-        UIElementCollection children = new UIElementCollection(this);
-        children.Changed += Children_Changed;
-        _children = children;
+        _children = new UIElementActiveCollection(this).RegisterWindowRefreshWhenActiveElementsChanged();
 
         _title = string.Empty;
         _titleDescription = string.Empty;
@@ -116,12 +114,12 @@ public sealed partial class GroupBox : UIElement, IAppendableElementContainer
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveChild(UIElement element) => _children.Remove(element);
 
-    private void Children_Changed(object? sender, EventArgs e) => Window.Refresh();
-
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
     {
+        IThemeResourceProvider provider = information.ResourceProvider;
+
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
-        UIElementHelper.ApplyThemeToElements(provider, _children, framestamp);
+        UIElementHelper.ApplyThemeToElements(information, _children);
         string fontName = provider.FontName;
         _fontName = fontName;
         _titleHeight = MathI.Ceiling(FontHeightHelper.GetFontHeight(fontName, UIConstants.DefaultFontSize));

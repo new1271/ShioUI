@@ -76,8 +76,8 @@ public abstract partial class ScrollableElementBase : UIElement,
 
     protected virtual D2D1Brush? GetBorderBrush() => null;
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
-        => UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, _scrollBarThemePrefix, (nuint)Brush._Last);
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
+        => UIElementHelper.ApplyThemeBrushesUnsafe(information.ResourceProvider, _brushes, _brushNames, _scrollBarThemePrefix, (nuint)Brush._Last);
 
     public override void Update() => Update(ScrollableElementUpdateFlags.Content);
 

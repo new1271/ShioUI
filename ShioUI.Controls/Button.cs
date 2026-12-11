@@ -66,9 +66,10 @@ public sealed partial class Button : ButtonBase
         return reference;
     }
 
-    protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
+    protected override void ApplyThemeCore(in ApplyThemeInformation information)
     {
-        UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
+        IThemeResourceProvider provider = information.ResourceProvider;
+		UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
         _fontName = provider.FontName;
         DisposeHelper.SwapDisposeAtomic(ref _layout);
         Update(RenderObjectUpdateFlags.Format);
