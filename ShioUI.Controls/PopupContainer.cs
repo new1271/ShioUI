@@ -1,13 +1,16 @@
+using System;
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
-using ShioUI.Utils;
-using ShioUI.Windows;
+
+using RiceTea.Core.Helpers;
+
+using ShioUI.Controls.Traits;
 using ShioUI.Graphics;
 using ShioUI.Graphics.Native.Direct2D.Brushes;
 using ShioUI.Theme;
-using RiceTea.Core.Helpers;
 using ShioUI.Traits;
-using ShioUI.Controls.Traits;
+using ShioUI.Utils;
+using ShioUI.Windows;
 
 namespace ShioUI.Controls;
 
@@ -24,7 +27,9 @@ public sealed partial class PopupContainer : PopupElementBase, IAppendableElemen
 
     public PopupContainer(CoreWindow window) : base(window, "app.control")
     {
-        _children = new UIElementCollection(this);
+        UIElementCollection children = new UIElementCollection(this);
+        children.Changed += Children_Changed;
+        _children = children;
     }
 
     protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
@@ -67,6 +72,8 @@ public sealed partial class PopupContainer : PopupElementBase, IAppendableElemen
     IEnumerable<UIElement?> IElementContainer.GetAllElements() => _children;
 
     IEnumerable<UIElement?> IElementContainer.GetActiveElements() => _children;
+
+    private void Children_Changed(object? sender, EventArgs e) => Window.Refresh();
 
     protected override void DisposeCore(bool disposing)
     {

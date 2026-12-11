@@ -59,7 +59,10 @@ public sealed partial class GroupBox : UIElement, IAppendableElementContainer
 
     public GroupBox(IElementContainer parent) : base(parent, "app.groupBox")
     {
-        _children = new UIElementCollection(this);
+        UIElementCollection children = new UIElementCollection(this);
+        children.Changed += Children_Changed;
+        _children = children;
+
         _title = string.Empty;
         _titleDescription = string.Empty;
         _redrawTypeRaw = (long)RedrawType.RedrawAllContent;
@@ -112,6 +115,8 @@ public sealed partial class GroupBox : UIElement, IAppendableElementContainer
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void RemoveChild(UIElement element) => _children.Remove(element);
+
+    private void Children_Changed(object? sender, EventArgs e) => Window.Refresh();
 
     protected override void ApplyThemeCore(IThemeResourceProvider provider, ulong framestamp)
     {
