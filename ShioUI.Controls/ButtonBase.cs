@@ -18,7 +18,7 @@ public abstract partial class ButtonBase : UIElement, IMouseInteractHandler, IMo
         _pressState = (uint)ButtonTriState.None;
     }
 
-    public override void OnSizeChanged() => Update();
+    protected override void OnSizeChanged() => Update();
 
     void IMouseMoveHandler.OnMouseMove(in MouseEventArgs args)
     {

@@ -27,6 +27,7 @@ public abstract partial class UIElement : RenderElement
     private readonly LayoutNode?[] _layoutExpressions = new LayoutNode?[(int)LayoutProperty._Last];
     private readonly Lock _themeAccessLock = new Lock();
     private readonly string _themePrefix;
+    private readonly bool _isOnLocationChangedOverrrided, _isOnSizeChangedOverrrided;
 
     private WeakReference<UIElement>? _reference;
     private IElementContainer _parent;
@@ -36,11 +37,14 @@ public abstract partial class UIElement : RenderElement
     private StateTiny.SingleWriter<Rectangle> _bounds; // 使用外部鎖來保證單一寫入
     private ulong _themeFramestamp, _layoutFramestamp, _renderFramestamp;
 
+
     public UIElement(IElementContainer parent, string themePrefix)
     {
         _parent = parent;
         _themePrefix = themePrefix;
         _themeResourceProviderReference = GCHandle.Alloc(null, GCHandleType.Weak);
+
+        (_isOnLocationChangedOverrrided, _isOnSizeChangedOverrrided) = QueryOverrideState(this);
     }
 
     [Inline(InlineBehavior.Remove)]
@@ -187,30 +191,15 @@ public abstract partial class UIElement : RenderElement
         context.FillRectangle(RectF.FromXYWH(PointF.Empty, context.Size), backBrush);
     }
 
-    private void OnLocationChanged_Internal()
-    {
-        using (EnterSyncScope())
-            OnLocationChanged();
-    }
+    [Inline(InlineBehavior.Remove)]
+    private void OnLocationChanged_Core() => LocationChanged?.Invoke(this, EventArgs.Empty);
 
-    private void OnSizeChanged_Internal()
-    {
-        using (EnterSyncScope())
-            OnSizeChanged();
-    }
+    [Inline(InlineBehavior.Remove)]
+    private void OnSizeChanged_Core() => SizeChanged?.Invoke(this, EventArgs.Empty);
 
-    private void OnLocationAndSizeChanged_Internal()
-    {
-        using (EnterSyncScope())
-        {
-            OnLocationChanged();
-            OnSizeChanged();
-        }
-    }
+    protected virtual void OnLocationChanged() => OnLocationChanged_Core();
 
-    public virtual void OnLocationChanged() => LocationChanged?.Invoke(this, EventArgs.Empty);
-
-    public virtual void OnSizeChanged() => SizeChanged?.Invoke(this, EventArgs.Empty);
+    protected virtual void OnSizeChanged() => OnSizeChanged_Core();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ApplyTheme(in ApplyThemeInformation information)

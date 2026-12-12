@@ -67,7 +67,7 @@ public abstract partial class LabeledToggleControlBase : UIElement, IMouseIntera
         DisposeHelper.SwapDispose(ref _layout);
     }
 
-    public override void OnSizeChanged() => Update();
+    protected override void OnSizeChanged() => Update();
 
     [Inline(InlineBehavior.Remove)]
     private RenderObjectUpdateFlags GetAndCleanRenderObjectUpdateFlags()
