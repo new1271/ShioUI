@@ -75,7 +75,7 @@ partial class UIElement
     {
         if (_isOnLocationChangedOverrrided)
             OnLocationChanged();
-        else if (LocationChanged is not null)
+        else
             OnLocationChanged_Core();
     }
 
@@ -83,7 +83,7 @@ partial class UIElement
     {
         if (_isOnSizeChangedOverrrided)
             OnSizeChanged();
-        else if (SizeChanged is not null)
+        else
             OnSizeChanged_Core();
     }
 }
