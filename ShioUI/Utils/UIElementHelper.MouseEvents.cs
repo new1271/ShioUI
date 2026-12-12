@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Drawing;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
 using RiceTea.Core.Extensions;
 using RiceTea.Core.Helpers;
@@ -13,6 +12,10 @@ namespace ShioUI.Utils;
 
 partial class UIElementHelper
 {
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnMouseDownForChildren(IElementContainer container, ref HandleableMouseEventArgs args, ref HitTestData data)
+        => OnMouseDownForElements(container.GetActiveElements(), ref args, ref data);
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnMouseDownForElements<TEnumerable>(TEnumerable elements, ref HandleableMouseEventArgs args, ref HitTestData data)
         where TEnumerable : IEnumerable<UIElement?>
@@ -26,7 +29,7 @@ partial class UIElementHelper
     public static void OnMouseDownForElement(UIElement element, ref HandleableMouseEventArgs args, ref HitTestData data)
         => OnMouseDownForElement(element, ref args, ref data, element.Bounds.Contains(args.Location));
 
-    private static unsafe void OnMouseDownForElement(UIElement element, ref HandleableMouseEventArgs args, ref HitTestData data, bool isContains)
+    private static void OnMouseDownForElement(UIElement element, ref HandleableMouseEventArgs args, ref HitTestData data, bool isContains)
     {
         if (isContains)
         {
@@ -40,7 +43,7 @@ partial class UIElementHelper
                     innerPageLocation = element.PageToLocal(innerPageLocation);
 
                 HandleableMouseEventArgs innerArgs = new HandleableMouseEventArgs(innerPageLocation, args.Buttons, args.Delta);
-                DispatchEvent(container.GetActiveElements(), ref args, ref data, innerPageLocation, &OnMouseDownForElement);
+                OnMouseDownForChildren(container, ref innerArgs, ref data);
                 if (innerArgs.Handled)
                     args.Handle();
 
@@ -79,6 +82,10 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnMouseMoveForChildren(IElementContainer container, in MouseEventArgs args, ref MouseMoveData data)
+        => OnMouseMoveForElements(container.GetActiveElements(), in args, ref data);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnMouseMoveForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args, ref MouseMoveData data)
         where TEnumerable : IEnumerable<UIElement?>
         => DispatchReadOnlyEvent(elements, in args, ref data, args.Location, &OnMouseMoveForElement);
@@ -91,7 +98,7 @@ partial class UIElementHelper
     public static void OnMouseMoveForElement(UIElement element, in MouseEventArgs args, ref MouseMoveData data)
         => OnMouseMoveForElement(element, in args, ref data, element.Bounds.Contains(args.Location));
 
-    private static unsafe void OnMouseMoveForElement(UIElement element, in MouseEventArgs args, ref MouseMoveData data, bool isContains)
+    private static void OnMouseMoveForElement(UIElement element, in MouseEventArgs args, ref MouseMoveData data, bool isContains)
     {
         if (isContains)
         {
@@ -104,8 +111,7 @@ partial class UIElementHelper
                 else
                     innerPageLocation = element.PageToLocal(innerPageLocation);
 
-                DispatchReadOnlyEvent(container.GetActiveElements(), new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta),
-                    ref data, innerPageLocation, &OnMouseMoveForElement);
+                OnMouseMoveForChildren(container, new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta), ref data);
 
                 DoGlobalEvent(element, args);
                 if (ReferenceEquals(data.LastHitElement, element))
@@ -136,6 +142,10 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnMouseScrollForChildren(IElementContainer container, ref HandleableMouseEventArgs args, ref HitTestData data)
+        => OnMouseScrollForElements(container.GetActiveElements(), ref args, ref data);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnMouseScrollForElements<TEnumerable>(TEnumerable elements, ref HandleableMouseEventArgs args, ref HitTestData data)
         where TEnumerable : IEnumerable<UIElement?>
         => DispatchEvent(elements, ref args, ref data, args.Location, &OnMouseScrollForElement);
@@ -148,7 +158,7 @@ partial class UIElementHelper
     public static void OnMouseScrollForElement(UIElement element, ref HandleableMouseEventArgs args, ref HitTestData data)
         => OnMouseScrollForElement(element, ref args, ref data, element.Bounds.Contains(args.Location));
 
-    private static unsafe void OnMouseScrollForElement(UIElement element, ref HandleableMouseEventArgs args, ref HitTestData data, bool isContains)
+    private static void OnMouseScrollForElement(UIElement element, ref HandleableMouseEventArgs args, ref HitTestData data, bool isContains)
     {
         if (isContains)
         {
@@ -162,7 +172,7 @@ partial class UIElementHelper
                     innerPageLocation = element.PageToLocal(innerPageLocation);
 
                 HandleableMouseEventArgs innerArgs = new HandleableMouseEventArgs(innerPageLocation, args.Buttons, args.Delta);
-                DispatchEvent(container.GetActiveElements(), ref args, ref data, innerPageLocation, &OnMouseScrollForElement);
+                OnMouseScrollForChildren(container, ref innerArgs, ref data);
                 if (innerArgs.Handled)
                     args.Handle();
 

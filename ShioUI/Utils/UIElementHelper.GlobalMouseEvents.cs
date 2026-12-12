@@ -10,6 +10,10 @@ namespace ShioUI.Utils;
 partial class UIElementHelper
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnGlobalMouseDownForChildren(IElementContainer container, in MouseEventArgs args)
+        => OnGlobalMouseDownForElements(container.GetActiveElements(), in args);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnGlobalMouseDownForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args)
         where TEnumerable : IEnumerable<UIElement?>
         => DispatchReadOnlyEvent(elements, in args, &OnGlobalMouseDownForElement);
@@ -18,7 +22,7 @@ partial class UIElementHelper
     public static unsafe void OnGlobalMouseDownForElementsUnsafe(ref readonly UIElement? elementsRef, int count, in MouseEventArgs args)
         => DispatchReadOnlyEventUnsafe(in elementsRef, count, in args, &OnGlobalMouseDownForElement);
 
-    public static unsafe void OnGlobalMouseDownForElement(UIElement element, in MouseEventArgs args)
+    public static void OnGlobalMouseDownForElement(UIElement element, in MouseEventArgs args)
     {
         if (element is IElementContainer container)
         {
@@ -28,11 +32,15 @@ partial class UIElementHelper
             else
                 innerPageLocation = element.PageToLocal(innerPageLocation);
 
-            DispatchReadOnlyEvent(container.GetActiveElements(), new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta), &OnGlobalMouseDownForElement);
+            OnGlobalMouseDownForChildren(container, new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta));
         }
         if (element is IGlobalMouseInteractHandler globalHandler)
             globalHandler.OnMouseDownGlobally(in args);
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnGlobalMouseUpForChildren(IElementContainer container, in MouseEventArgs args)
+        => OnGlobalMouseUpForElements(container.GetActiveElements(), in args);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnGlobalMouseUpForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args)
@@ -44,7 +52,7 @@ partial class UIElementHelper
         => DispatchReadOnlyEventUnsafe(in elementsRef, count, in args, &OnGlobalMouseUpForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void OnGlobalMouseUpForElement(UIElement element, in MouseEventArgs args)
+    public static void OnGlobalMouseUpForElement(UIElement element, in MouseEventArgs args)
     {
         if (element is IElementContainer container)
         {
@@ -54,11 +62,15 @@ partial class UIElementHelper
             else
                 innerPageLocation = element.PageToLocal(innerPageLocation);
 
-            DispatchReadOnlyEvent(container.GetActiveElements(), new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta), &OnGlobalMouseUpForElement);
+            OnGlobalMouseUpForChildren(container, new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta));
         }
         if (element is IGlobalMouseInteractHandler globalHandler)
             globalHandler.OnMouseUpGlobally(in args);
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnGlobalMouseMoveForChildren(IElementContainer container, in MouseEventArgs args)
+        => OnGlobalMouseMoveForElements(container.GetActiveElements(), in args);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnGlobalMouseMoveForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args)
@@ -70,7 +82,7 @@ partial class UIElementHelper
         => DispatchReadOnlyEventUnsafe(in elementsRef, count, in args, &OnGlobalMouseMoveForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void OnGlobalMouseMoveForElement(UIElement element, in MouseEventArgs args)
+    public static void OnGlobalMouseMoveForElement(UIElement element, in MouseEventArgs args)
     {
         if (element is IElementContainer container)
         {
@@ -80,11 +92,15 @@ partial class UIElementHelper
             else
                 innerPageLocation = element.PageToLocal(innerPageLocation);
 
-            DispatchReadOnlyEvent(container.GetActiveElements(), new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta), &OnGlobalMouseMoveForElement);
+            OnGlobalMouseMoveForChildren(container, new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta));
         }
         if (element is IGlobalMouseMoveHandler globalHandler)
             globalHandler.OnMouseMoveGlobally(in args);
     }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnGlobalMouseScrollForChildren(IElementContainer container, in MouseEventArgs args)
+        => OnGlobalMouseScrollForElements(container.GetActiveElements(), in args);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnGlobalMouseScrollForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args)
@@ -96,7 +112,7 @@ partial class UIElementHelper
         => DispatchReadOnlyEventUnsafe(in elementsRef, count, in args, &OnGlobalMouseScrollForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void OnGlobalMouseScrollForElement(UIElement element, in MouseEventArgs args)
+    public static void OnGlobalMouseScrollForElement(UIElement element, in MouseEventArgs args)
     {
         if (element is IElementContainer container)
         {
@@ -106,7 +122,7 @@ partial class UIElementHelper
             else
                 innerPageLocation = element.PageToLocal(innerPageLocation);
 
-            DispatchReadOnlyEvent(container.GetActiveElements(), new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta), &OnGlobalMouseScrollForElement);
+            OnGlobalMouseScrollForChildren(container, new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta));
         }
         if (element is IGlobalMouseScrollHandler globalHandler)
             globalHandler.OnMouseScrollGlobally(in args);

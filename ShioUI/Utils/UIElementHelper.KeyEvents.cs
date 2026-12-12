@@ -8,12 +8,16 @@ namespace ShioUI.Utils;
 partial class UIElementHelper
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnKeyDownForChildren(IElementContainer container, ref KeyEventArgs args)
+        => OnKeyDownForElements(container.GetActiveElements(), ref args);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnKeyDownForElements<TEnumerable>(TEnumerable elements, ref KeyEventArgs args)
         where TEnumerable : IEnumerable<UIElement?>
         => DispatchHandleableEvent(elements, ref args, &OnKeyDownForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void OnKeyDownForElementsUnsafe(ref readonly UIElement? elementsRef,int count, ref KeyEventArgs args)
+    public static unsafe void OnKeyDownForElementsUnsafe(ref readonly UIElement? elementsRef, int count, ref KeyEventArgs args)
         => DispatchHandleableEventUnsafe(in elementsRef, count, ref args, &OnKeyDownForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -21,7 +25,7 @@ partial class UIElementHelper
     {
         if (element is IElementContainer container)
         {
-            OnKeyDownForElements(container.GetActiveElements(), ref args);
+            OnKeyDownForChildren(container, ref args);
             if (args.Handled)
                 return;
         }
@@ -30,12 +34,16 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnKeyUpForChildren(IElementContainer container, ref KeyEventArgs args)
+        => OnKeyUpForElements(container.GetActiveElements(), ref args);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnKeyUpForElements<TEnumerable>(TEnumerable elements, ref KeyEventArgs args)
         where TEnumerable : IEnumerable<UIElement?>
         => DispatchHandleableEvent(elements, ref args, &OnKeyUpForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void OnKeyUpForElementsUnsafe(ref readonly UIElement? elementsRef,int count, ref KeyEventArgs args)
+    public static unsafe void OnKeyUpForElementsUnsafe(ref readonly UIElement? elementsRef, int count, ref KeyEventArgs args)
         => DispatchHandleableEventUnsafe(in elementsRef, count, ref args, &OnKeyUpForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -43,7 +51,7 @@ partial class UIElementHelper
     {
         if (element is IElementContainer container)
         {
-            OnKeyUpForElements(container.GetActiveElements(), ref args);
+            OnKeyUpForChildren(container, ref args);
             if (args.Handled)
                 return;
         }
@@ -52,12 +60,16 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void OnCharacterInputForChildren(IElementContainer container, ref CharacterEventArgs args)
+        => OnCharacterInputForElements(container.GetActiveElements(), ref args);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnCharacterInputForElements<TEnumerable>(TEnumerable elements, ref CharacterEventArgs args)
         where TEnumerable : IEnumerable<UIElement?>
         => DispatchHandleableEvent(elements, ref args, &OnCharacterInputForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe void OnCharacterInputForElementsUnsafe(ref readonly UIElement? elementsRef,int count, ref CharacterEventArgs args)
+    public static unsafe void OnCharacterInputForElementsUnsafe(ref readonly UIElement? elementsRef, int count, ref CharacterEventArgs args)
         => DispatchHandleableEventUnsafe(in elementsRef, count, ref args, &OnCharacterInputForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -65,7 +77,7 @@ partial class UIElementHelper
     {
         if (element is IElementContainer container)
         {
-            OnCharacterInputForElements(container.GetActiveElements(), ref args);
+            OnCharacterInputForChildren(container, ref args);
             if (args.Handled)
                 return;
         }

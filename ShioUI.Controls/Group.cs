@@ -79,10 +79,13 @@ public sealed partial class Group : UIElement, IAppendableElementContainer
         base.DisposeCore(disposing);
         if (disposing)
         {
-            UIElementHelper.DisposeForElements(_children);
+            _children.Dispose();
             _backBrush?.Dispose();
         }
-        _children.Clear();
-        _backBrush = null;
+        else
+        {
+            _children.Clear();
+            _backBrush = null;
+        }
     }
 }

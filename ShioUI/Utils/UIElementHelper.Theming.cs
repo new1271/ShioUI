@@ -8,6 +8,7 @@ using RiceTea.Core.Helpers;
 
 using ShioUI.Graphics.Native.Direct2D.Brushes;
 using ShioUI.Theme;
+using ShioUI.Traits;
 
 namespace ShioUI.Utils;
 
@@ -102,6 +103,10 @@ partial class UIElementHelper
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ApplyThemeToElementIfNeeded(in ApplyThemeInformation information, UIElement? element)
         => element?.ApplyThemeIfNeeded(information);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void ApplyThemeToChildren(in ApplyThemeInformation information, IElementContainer container)
+        => ApplyThemeToElements(information, container.GetAllElements());
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void ApplyThemeToElements<TEnumerable>(in ApplyThemeInformation information, TEnumerable elements)

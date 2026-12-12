@@ -1,20 +1,25 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 
-using ShioUI.Graphics;
-using ShioUI.Graphics.Native.Direct2D;
-using ShioUI.Internals;
-
 using RiceTea.Core.Buffers;
 using RiceTea.Core.Extensions;
 using RiceTea.Core.Helpers;
 using RiceTea.Core.Structures;
+
+using ShioUI.Extensions;
+using ShioUI.Graphics;
+using ShioUI.Graphics.Native.Direct2D;
+using ShioUI.Internals;
 using ShioUI.Traits;
 
 namespace ShioUI.Utils;
 
 partial class UIElementHelper
 {
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static RenderResult RenderChildren(in RegionalRenderingContext context, IElementContainer container, in RenderInformation information)
+        => RenderElements(context, container.GetActiveElements(), information);
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static RenderResult RenderElements<TEnumerable>(in RegionalRenderingContext context, TEnumerable elements, in RenderInformation information) where TEnumerable : IEnumerable<UIElement?>
     {
@@ -90,7 +95,7 @@ partial class UIElementHelper
                 if (element is IRenderWindow window)
                     return window.RenderPage(elementContext.WithEmptyDirtyCollector(), information with { IgnoreNeedRefresh = true });
                 else
-                    return RenderElements(elementContext.WithEmptyDirtyCollector(), container.GetActiveElements(), information with { IgnoreNeedRefresh = true });
+                    return RenderChildren(elementContext.WithEmptyDirtyCollector(), container, information with { IgnoreNeedRefresh = true });
             }
         }
         else
@@ -104,10 +109,10 @@ partial class UIElementHelper
                 ClearTypeSwitcher.SetClearType(context.DeviceContext, isOpaque);
 
                 using RegionalRenderingContext elementContext = context.WithPixelAlignedClip((RectF)element.Bounds, D2D1AntialiasMode.Aliased, isOpaque, out _);
-                if (element is IRenderWindow window)
-                    result |= window.RenderPage(elementContext, information);
-                else
-                    result |= RenderElements(elementContext, container.GetActiveElements(), information);
+                result = (RenderResult)MathHelper.Max((uint)result,
+                    element is IRenderWindow window ?
+                        (uint)window.RenderPage(elementContext, information) :
+                        (uint)RenderChildren(elementContext, container, information));
             }
             return result;
         }
