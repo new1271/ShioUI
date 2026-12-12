@@ -27,7 +27,6 @@ public abstract partial class UIElement : RenderElement
     private readonly LayoutNode?[] _layoutExpressions = new LayoutNode?[(int)LayoutProperty._Last];
     private readonly Lock _themeAccessLock = new Lock();
     private readonly string _themePrefix;
-    private readonly bool _isOnLocationChangedOverrrided, _isOnSizeChangedOverrrided;
 
     private WeakReference<UIElement>? _reference;
     private IElementContainer _parent;
@@ -43,8 +42,6 @@ public abstract partial class UIElement : RenderElement
         _parent = parent;
         _themePrefix = themePrefix;
         _themeResourceProviderReference = GCHandle.Alloc(null, GCHandleType.Weak);
-
-        (_isOnLocationChangedOverrrided, _isOnSizeChangedOverrrided) = QueryOverrideState(this);
     }
 
     [Inline(InlineBehavior.Remove)]
@@ -191,15 +188,9 @@ public abstract partial class UIElement : RenderElement
         context.FillRectangle(RectF.FromXYWH(PointF.Empty, context.Size), backBrush);
     }
 
-    [Inline(InlineBehavior.Remove)]
-    private void OnLocationChanged_Core() => LocationChanged?.Invoke(this, EventArgs.Empty);
+    protected virtual void OnLocationChanged() => LocationChanged?.Invoke(this, EventArgs.Empty);
 
-    [Inline(InlineBehavior.Remove)]
-    private void OnSizeChanged_Core() => SizeChanged?.Invoke(this, EventArgs.Empty);
-
-    protected virtual void OnLocationChanged() => OnLocationChanged_Core();
-
-    protected virtual void OnSizeChanged() => OnSizeChanged_Core();
+    protected virtual void OnSizeChanged() => SizeChanged?.Invoke(this, EventArgs.Empty);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void ApplyTheme(in ApplyThemeInformation information)
@@ -272,9 +263,9 @@ public abstract partial class UIElement : RenderElement
             return;
         _bounds.Value = value;
         if (bounds.Location != value.Location)
-            OnLocationChanged_Internal();
+            OnLocationChanged();
         if (bounds.Size != value.Size)
-            OnSizeChanged_Internal();
+            OnSizeChanged();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
