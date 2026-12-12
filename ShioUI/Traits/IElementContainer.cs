@@ -3,6 +3,7 @@ using System.Runtime.CompilerServices;
 
 using InlineMethod;
 
+using ShioUI.Caching;
 using ShioUI.Graphics;
 using ShioUI.Windows;
 

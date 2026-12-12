@@ -21,8 +21,8 @@ public abstract partial class CoreWindow : NativeWindow
     protected unsafe CoreWindow(GraphicsDeviceProvider? deviceProvider) : base(null)
     {
         _parent = null;
-        _activeElementsCacheStore = new(this, &CreateSnapshotForActiveElements, &DropSnapshot);
-        _allElementsCacheStore = new(this, &CreateSnapshotForElements, &DropSnapshot);
+        _activeElementsCacheStore = new(this, &CreateCacheBodyForActiveElements, &DestroyCacheBody);
+        _allElementsCacheStore = new(this, &CreateCacheBodyForElements, &DestroyCacheBody);
         _windowMessageFilterStore = CacheStore.Create(ArrayPool<IWindowMessageFilter>.Shared, _windowMessageFilters);
 
         _graphicsDeviceProvider = deviceProvider;
@@ -34,8 +34,8 @@ public abstract partial class CoreWindow : NativeWindow
     protected unsafe CoreWindow(CoreWindow? parent, bool passParentToUnderlyingWindow = false) : base(passParentToUnderlyingWindow ? parent : null)
     {
         _parent = parent;
-        _activeElementsCacheStore = new(this, &CreateSnapshotForActiveElements, &DropSnapshot);
-        _allElementsCacheStore = new(this, &CreateSnapshotForElements, &DropSnapshot);
+        _activeElementsCacheStore = new(this, &CreateCacheBodyForActiveElements, &DestroyCacheBody);
+        _allElementsCacheStore = new(this, &CreateCacheBodyForElements, &DestroyCacheBody);
         _windowMessageFilterStore = CacheStore.Create(ArrayPool<IWindowMessageFilter>.Shared, _windowMessageFilters);
 
         SyncList<GCHandle, UnwrappableList<GCHandle>> windowList;

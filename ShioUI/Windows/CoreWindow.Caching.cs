@@ -5,10 +5,11 @@ using RiceTea.Core.Extensions;
 using RiceTea.Core.Helpers;
 
 using ShioUI.Caching;
+using ShioUI.Traits;
 
 namespace ShioUI.Windows;
 
-partial class CoreWindow
+partial class CoreWindow : ICacheableElementContainer
 {
     private static readonly ArrayPool<UIElement?> _elementArrayPool = ArrayPool<UIElement?>.Shared;
 
@@ -22,7 +23,7 @@ partial class CoreWindow
     protected CacheStore<UIElement?>.Scope EnterAllElementsCacheScope() => _allElementsCacheStore.EnterScope();
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static CacheStore<UIElement?>.Body CreateSnapshotForActiveElements(object? owner)
+    private static CacheStore<UIElement?>.Body CreateCacheBodyForActiveElements(object? owner)
     {
         DebugHelper.ThrowIf(owner is not CoreWindow);
         CoreWindow _this = UnsafeHelper.As<CoreWindow>(owner);
@@ -32,7 +33,7 @@ partial class CoreWindow
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static CacheStore<UIElement?>.Body CreateSnapshotForElements(object? owner)
+    private static CacheStore<UIElement?>.Body CreateCacheBodyForElements(object? owner)
     {
         DebugHelper.ThrowIf(owner is not CoreWindow);
         CoreWindow _this = UnsafeHelper.As<CoreWindow>(owner);
@@ -42,9 +43,15 @@ partial class CoreWindow
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
-    private static void DropSnapshot(object? owner, in CacheStore<UIElement?>.Body body)
+    private static void DestroyCacheBody(object? owner, in CacheStore<UIElement?>.Body body)
     {
         ArrayPool<UIElement?> pool = _elementArrayPool;
         pool.Return(body.Array);
     }
+
+    CacheStore<UIElement?>.Scope ICacheableElementContainer.EnterActiveElementsCacheScope()
+        => EnterActiveElementsCacheScope();
+
+    CacheStore<UIElement?>.Scope ICacheableElementContainer.EnterAllElementsCacheScope() 
+        => EnterAllElementsCacheScope();
 }

@@ -13,13 +13,13 @@ public static partial class CacheStore
 {
     public static unsafe CacheStore<T> Create<T, TEnumerable>(TEnumerable enumerable) where T : class where TEnumerable : IEnumerable<T>
         => new CacheStore<T>(new EnumerableWrapperObject<T, TEnumerable>(enumerable),
-            &EnumerableWrapperObject<T, TEnumerable>.CreateSnapshot,
-            &EnumerableWrapperObject<T, TEnumerable>.RemoveSnapshot);
+            &EnumerableWrapperObject<T, TEnumerable>.CreateCacheBody,
+            &EnumerableWrapperObject<T, TEnumerable>.DestroyCacheBody);
 
     public static unsafe CacheStore<T> Create<T, TEnumerable>(ArrayPool<T> pool, TEnumerable enumerable) where T : class where TEnumerable : IEnumerable<T>
         => new CacheStore<T>(new EnumerableWrapperObject<T, TEnumerable>(pool, enumerable),
-            &EnumerableWrapperObject<T, TEnumerable>.CreateSnapshot,
-            &EnumerableWrapperObject<T, TEnumerable>.RemoveSnapshot);
+            &EnumerableWrapperObject<T, TEnumerable>.CreateCacheBody,
+            &EnumerableWrapperObject<T, TEnumerable>.DestroyCacheBody);
 }
 
 public sealed unsafe partial class CacheStore<T> : IDisposable
@@ -29,20 +29,20 @@ public sealed unsafe partial class CacheStore<T> : IDisposable
     private readonly Dictionary<ulong, Node> _snapshotDict = new();
     private readonly Lock _syncLock = new();
     private readonly object? _owner;
-    private readonly delegate* managed<object?, Body> _createSnapshotFunc;
-    private readonly delegate* managed<object?, in Body, void> _removeSnapshotFunc;
+    private readonly delegate* managed<object?, Body> _createCacheBodyFunc;
+    private readonly delegate* managed<object?, in Body, void> _destroyCacheBodyFunc;
 
     private Node? _lastSnapshot;
     private ulong _lastVersion;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public CacheStore(object? owner,
-        delegate* managed<object?, Body> createSnapshotFunc,
-        delegate* managed<object?, in Body, void> removeSnapshotFunc)
+        delegate* managed<object?, Body> createCacheBodyFunc,
+        delegate* managed<object?, in Body, void> destroyCacheBodyFunc)
     {
         _owner = owner;
-        _createSnapshotFunc = createSnapshotFunc;
-        _removeSnapshotFunc = removeSnapshotFunc;
+        _createCacheBodyFunc = createCacheBodyFunc;
+        _destroyCacheBodyFunc = destroyCacheBodyFunc;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -117,7 +117,7 @@ public sealed unsafe partial class CacheStore<T> : IDisposable
             snapshot = _snapshotPool.Rent();
 
             ulong version = Atomics.Read(ref _lastVersion);
-            snapshot.Body = _createSnapshotFunc(_owner);
+            snapshot.Body = _createCacheBodyFunc(_owner);
 
             snapshot.AddRef();
             snapshot.Version = version;
@@ -140,7 +140,7 @@ public sealed unsafe partial class CacheStore<T> : IDisposable
                 DebugHelper.ThrowIf(ReferenceEquals(Atomics.Read(ref _lastSnapshot), node));
                 ((ICollection<KeyValuePair<ulong, Node>>)_snapshotDict).Remove(KeyValuePair.Create(node.Version, node));
             }
-            _removeSnapshotFunc(_owner, node.Body);
+            _destroyCacheBodyFunc(_owner, node.Body);
             node.CleanUp();
             _snapshotPool.Return(node);
         }

@@ -21,13 +21,13 @@ partial class CacheStore
             _enumerable = enumerable;
         }
 
-        public static CacheStore<T>.Body CreateSnapshot(object? obj)
+        public static CacheStore<T>.Body CreateCacheBody(object? obj)
         {
             EnumerableWrapperObject<T, TEnumerable> _this = (EnumerableWrapperObject<T, TEnumerable>)obj!;
             return new(_this._pool.EnterRentScopeAndCapture(_this._enumerable));
         }
 
-        public static void RemoveSnapshot(object? obj, in CacheStore<T>.Body body)
+        public static void DestroyCacheBody(object? obj, in CacheStore<T>.Body body)
         {
             EnumerableWrapperObject<T, TEnumerable> _this = (EnumerableWrapperObject<T, TEnumerable>)obj!;
             _this._pool.Return(body.Array);
