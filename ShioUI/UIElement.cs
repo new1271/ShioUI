@@ -272,17 +272,9 @@ public abstract partial class UIElement : RenderElement
             return;
         _bounds.Value = value;
         if (bounds.Location != value.Location)
-        {
-            if (bounds.Size != value.Size)
-                OnLocationAndSizeChanged_Internal();
-            else
-                OnLocationChanged_Internal();
-        }
-        else
-        {
-            if (bounds.Size != value.Size)
-                OnSizeChanged_Internal();
-        }
+            OnLocationChanged_Internal();
+        if (bounds.Size != value.Size)
+            OnSizeChanged_Internal();
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -71,85 +71,19 @@ partial class UIElement
         => ReflectionHelper.GetMethod(type, methodName, parameterTypes, returnType, BindingFlags.Instance | BindingFlags.NonPublic);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private void OnLocationAndSizeChanged_Internal()
-    {
-        if (_isOnLocationChangedOverrrided)
-            OnLocationAndSizeChanged_Overrided();
-        else if (LocationChanged is not null)
-            OnLocationAndSizeChanged_JustDispatch();
-        else if (_isOnSizeChangedOverrrided)
-            OnSizeChanged_Overrided();
-        else if (SizeChanged is not null)
-            OnSizeChanged_JustDispatch();
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void OnLocationAndSizeChanged_Overrided()
-    {
-        using (EnterSyncScope())
-        {
-            OnLocationChanged();
-            if (_isOnSizeChangedOverrrided)
-                OnSizeChanged();
-            else
-                OnSizeChanged_Core();
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void OnLocationAndSizeChanged_JustDispatch()
-    {
-        using (EnterSyncScope())
-        {
-            OnLocationChanged_Core();
-            if (_isOnSizeChangedOverrrided)
-                OnSizeChanged();
-            else
-                OnSizeChanged_Core();
-        }
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private void OnLocationChanged_Internal()
     {
         if (_isOnLocationChangedOverrrided)
-            OnLocationChanged_Overrided();
-        else if (LocationChanged is not null)
-            OnLocationChanged_JustDispatch();
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void OnLocationChanged_Overrided()
-    {
-        using (EnterSyncScope())
             OnLocationChanged();
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void OnLocationChanged_JustDispatch()
-    {
-        using (EnterSyncScope())
+        else if (LocationChanged is not null)
             OnLocationChanged_Core();
     }
+
     private void OnSizeChanged_Internal()
     {
         if (_isOnSizeChangedOverrrided)
-            OnSizeChanged_Overrided();
-        else if (SizeChanged is not null)
-            OnSizeChanged_JustDispatch();
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void OnSizeChanged_Overrided()
-    {
-        using (EnterSyncScope())
             OnSizeChanged();
-    }
-
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private void OnSizeChanged_JustDispatch()
-    {
-        using (EnterSyncScope())
+        else if (SizeChanged is not null)
             OnSizeChanged_Core();
     }
 }
