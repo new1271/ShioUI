@@ -10,8 +10,8 @@ namespace ShioUI.Utils;
 partial class UIElementHelper
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnGlobalMouseDownForChildren(IElementContainer container, in MouseEventArgs args)
-        => OnGlobalMouseDownForElements(container.GetActiveElements(), in args);
+    public static unsafe void OnGlobalMouseDownForChildren(IElementContainer container, in MouseEventArgs args)
+        => DispatchReadOnlyEvent(container.GetActiveElements(), in args, &OnGlobalMouseDownForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnGlobalMouseDownForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args)
@@ -39,8 +39,8 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnGlobalMouseUpForChildren(IElementContainer container, in MouseEventArgs args)
-        => OnGlobalMouseUpForElements(container.GetActiveElements(), in args);
+    public static unsafe void OnGlobalMouseUpForChildren(IElementContainer container, in MouseEventArgs args)
+        => DispatchReadOnlyEvent(container.GetActiveElements(), in args, &OnGlobalMouseUpForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnGlobalMouseUpForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args)
@@ -69,8 +69,8 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnGlobalMouseMoveForChildren(IElementContainer container, in MouseEventArgs args)
-        => OnGlobalMouseMoveForElements(container.GetActiveElements(), in args);
+    public static unsafe void OnGlobalMouseMoveForChildren(IElementContainer container, in MouseEventArgs args)
+        => DispatchReadOnlyEvent(container.GetActiveElements(), in args, &OnGlobalMouseMoveForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnGlobalMouseMoveForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args)
@@ -99,8 +99,8 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnGlobalMouseScrollForChildren(IElementContainer container, in MouseEventArgs args)
-        => OnGlobalMouseScrollForElements(container.GetActiveElements(), in args);
+    public static unsafe void OnGlobalMouseScrollForChildren(IElementContainer container, in MouseEventArgs args)
+        => DispatchReadOnlyEvent(container.GetActiveElements(), in args, &OnGlobalMouseScrollForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnGlobalMouseScrollForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args)

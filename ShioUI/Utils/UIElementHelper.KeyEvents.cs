@@ -8,8 +8,8 @@ namespace ShioUI.Utils;
 partial class UIElementHelper
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnKeyDownForChildren(IElementContainer container, ref KeyEventArgs args)
-        => OnKeyDownForElements(container.GetActiveElements(), ref args);
+    public static unsafe void OnKeyDownForChildren(IElementContainer container, ref KeyEventArgs args)
+        => DispatchHandleableEventForChildren(container, ref args, &OnKeyDownForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnKeyDownForElements<TEnumerable>(TEnumerable elements, ref KeyEventArgs args)
@@ -34,8 +34,8 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnKeyUpForChildren(IElementContainer container, ref KeyEventArgs args)
-        => OnKeyUpForElements(container.GetActiveElements(), ref args);
+    public static unsafe void OnKeyUpForChildren(IElementContainer container, ref KeyEventArgs args)
+        => DispatchHandleableEventForChildren(container, ref args, &OnKeyUpForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnKeyUpForElements<TEnumerable>(TEnumerable elements, ref KeyEventArgs args)
@@ -60,8 +60,8 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnCharacterInputForChildren(IElementContainer container, ref CharacterEventArgs args)
-        => OnCharacterInputForElements(container.GetActiveElements(), ref args);
+    public static unsafe void OnCharacterInputForChildren(IElementContainer container, ref CharacterEventArgs args)
+        => DispatchHandleableEventForChildren(container, ref args, &OnCharacterInputForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnCharacterInputForElements<TEnumerable>(TEnumerable elements, ref CharacterEventArgs args)

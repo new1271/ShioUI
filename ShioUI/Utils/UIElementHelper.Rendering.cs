@@ -6,7 +6,6 @@ using RiceTea.Core.Extensions;
 using RiceTea.Core.Helpers;
 using RiceTea.Core.Structures;
 
-using ShioUI.Extensions;
 using ShioUI.Graphics;
 using ShioUI.Graphics.Native.Direct2D;
 using ShioUI.Internals;

@@ -8,7 +8,7 @@ namespace ShioUI.Utils;
 partial class UIElementHelper
 {
     public static unsafe void OnDpiChangedForChildren(IElementContainer container, in DpiChangedEventArgs args)
-        => DispatchReadOnlyEvent(container.GetActiveElements(), in args, &OnDpiChangedForElement);
+        => DispatchReadOnlyEventForChildren(container, in args, &OnDpiChangedForElement);
 
     public static unsafe void OnDpiChangedForElements<TEnumerable>(TEnumerable elements, in DpiChangedEventArgs args)
         where TEnumerable : IEnumerable<UIElement?>
@@ -27,7 +27,7 @@ partial class UIElementHelper
     }
 
     public static unsafe void DisposeForChildren(IElementContainer container)
-        => DispatchReadOnlyEvent(container.GetAllElements(), &DisposeForElement);
+        => DispatchReadOnlyEventForAllChildren(container, &DisposeForElement);
 
     public static unsafe void DisposeForElements<TEnumerable>(TEnumerable elements)
         where TEnumerable : IEnumerable<UIElement?>

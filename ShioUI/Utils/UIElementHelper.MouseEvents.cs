@@ -13,8 +13,8 @@ namespace ShioUI.Utils;
 partial class UIElementHelper
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnMouseDownForChildren(IElementContainer container, ref HandleableMouseEventArgs args, ref HitTestData data)
-        => OnMouseDownForElements(container.GetActiveElements(), ref args, ref data);
+    public static unsafe void OnMouseDownForChildren(IElementContainer container, ref HandleableMouseEventArgs args, ref HitTestData data)
+        => DispatchEvent(container.GetActiveElements(), ref args, ref data, args.Location, &OnMouseDownForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnMouseDownForElements<TEnumerable>(TEnumerable elements, ref HandleableMouseEventArgs args, ref HitTestData data)
@@ -82,8 +82,8 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnMouseMoveForChildren(IElementContainer container, in MouseEventArgs args, ref MouseMoveData data)
-        => OnMouseMoveForElements(container.GetActiveElements(), in args, ref data);
+    public static unsafe void OnMouseMoveForChildren(IElementContainer container, in MouseEventArgs args, ref MouseMoveData data)
+        => DispatchReadOnlyEvent(container.GetActiveElements(), in args, ref data, args.Location, &OnMouseMoveForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnMouseMoveForElements<TEnumerable>(TEnumerable elements, in MouseEventArgs args, ref MouseMoveData data)
@@ -142,8 +142,8 @@ partial class UIElementHelper
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static void OnMouseScrollForChildren(IElementContainer container, ref HandleableMouseEventArgs args, ref HitTestData data)
-        => OnMouseScrollForElements(container.GetActiveElements(), ref args, ref data);
+    public static unsafe void OnMouseScrollForChildren(IElementContainer container, ref HandleableMouseEventArgs args, ref HitTestData data)
+        => DispatchEvent(container.GetActiveElements(), ref args, ref data, args.Location, &OnMouseScrollForElement);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static unsafe void OnMouseScrollForElements<TEnumerable>(TEnumerable elements, ref HandleableMouseEventArgs args, ref HitTestData data)
