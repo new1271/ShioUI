@@ -59,7 +59,7 @@ public sealed unsafe partial class CacheStore<T> : IDisposable
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public Scope GetLastSnapshot()
+    public Scope EnterScope()
     {
         Node? snapshot = Atomics.Read(ref _lastSnapshot);
         if (snapshot is not null)

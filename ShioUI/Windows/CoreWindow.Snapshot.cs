@@ -16,10 +16,10 @@ partial class CoreWindow
     private readonly CacheStore<IWindowMessageFilter> _windowMessageFilterStore;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected CacheStore<UIElement?>.Scope EnterActiveElementsCacheScope() => _activeElementsCacheStore.GetLastSnapshot();
+    protected CacheStore<UIElement?>.Scope EnterActiveElementsCacheScope() => _activeElementsCacheStore.EnterScope();
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    protected CacheStore<UIElement?>.Scope EnterAllElementsCacheScope() => _allElementsCacheStore.GetLastSnapshot();
+    protected CacheStore<UIElement?>.Scope EnterAllElementsCacheScope() => _allElementsCacheStore.EnterScope();
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static CacheStore<UIElement?>.Body CreateSnapshotForActiveElements(object? owner)

@@ -14,7 +14,7 @@ internal static unsafe class WindowMessageFilterHelper
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool TryFilterMessage(PumpingMessage* pMsg, CacheStore<IWindowMessageFilter> store, out nint result)
     {
-        using CacheStore<IWindowMessageFilter>.Scope scope = store.GetLastSnapshot();
+        using CacheStore<IWindowMessageFilter>.Scope scope = store.EnterScope();
         int count = scope.Count;
         if (count <= 0)
         {
@@ -27,7 +27,7 @@ internal static unsafe class WindowMessageFilterHelper
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static bool TryFilterMessage(IntPtr hwnd, WindowMessage message, nint wParam, nint lParam, CacheStore<IWindowMessageFilter> store, out nint result)
     {
-        using CacheStore<IWindowMessageFilter>.Scope scope = store.GetLastSnapshot();
+        using CacheStore<IWindowMessageFilter>.Scope scope = store.EnterScope();
         int count = scope.Count;
         if (count <= 0)
         {
