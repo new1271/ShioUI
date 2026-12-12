@@ -15,23 +15,35 @@ namespace ShioUI.Utils;
 
 partial class UIElementHelper
 {
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static RenderResult RenderChildren(in RegionalRenderingContext context, IElementContainer container, in RenderInformation information)
-        => RenderElements(context, container.GetActiveElements(), information);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static RenderResult RenderElements<TEnumerable>(in RegionalRenderingContext context, TEnumerable elements, in RenderInformation information) where TEnumerable : IEnumerable<UIElement?>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static RenderResult RenderChildren(ICacheableElementContainer container, in RegionalRenderingContext context, in RenderInformation information)
     {
-        using ArrayPool<UIElement?>.RentScope scope = ArrayPool<UIElement?>.Shared.EnterRentScopeAndCapture(elements);
-        return RenderElementsCore(context, in scope.GetReferenceOfFirstElement(), MathHelper.MakeUnsigned(scope.Count), information);
+        using var scope = container.EnterActiveElementsCacheScope();
+        return RenderElementsUnsafe(in scope.GetReferenceOfFirstElement(), scope.Count, context, information);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static RenderResult RenderElementsUnsafe(in RegionalRenderingContext context, ref readonly UIElement? elementsRef, int count, in RenderInformation information)
-        => RenderElementsCore(context, in elementsRef, MathHelper.MakeUnsigned(count), information);
+    public static RenderResult RenderChildren(IElementContainer container, in RegionalRenderingContext context, in RenderInformation information)
+    {
+        if (container is ICacheableElementContainer cacheable)
+            return RenderChildren(cacheable, context, information);
+        else
+            return RenderElements(container.GetActiveElements(), context, information);
+    }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static RenderResult RenderElementsCore(in RegionalRenderingContext context, ref readonly UIElement? elementArrayRef, nuint length, in RenderInformation information)
+    public static RenderResult RenderElements<TEnumerable>(TEnumerable elements, in RegionalRenderingContext context, in RenderInformation information) where TEnumerable : IEnumerable<UIElement?>
+    {
+        using ArrayPool<UIElement?>.RentScope scope = ArrayPool<UIElement?>.Shared.EnterRentScopeAndCapture(elements);
+        return RenderElementsCore(in scope.GetReferenceOfFirstElement(), MathHelper.MakeUnsigned(scope.Count), context, information);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static RenderResult RenderElementsUnsafe(ref readonly UIElement? elementsRef, int count, in RegionalRenderingContext context, in RenderInformation information)
+        => RenderElementsCore(in elementsRef, MathHelper.MakeUnsigned(count), context, information);
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    private static RenderResult RenderElementsCore(ref readonly UIElement? elementArrayRef, nuint length, in RegionalRenderingContext context, in RenderInformation information)
     {
         RenderResult result = RenderResult.Successed;
 
@@ -39,10 +51,10 @@ partial class UIElementHelper
         for (i = 0; length >= 4; length -= 4, i += 4)
         {
             RenderResult result1, result2, result3, result4;
-            result1 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), information);
-            result2 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), information);
-            result3 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2), information);
-            result4 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 3), information);
+            result1 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), context, information);
+            result2 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), context, information);
+            result3 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2), context, information);
+            result4 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 3), context, information);
             result |= (result1 | result2) | (result3 | result4);
             if (result.ShouldImmediatelyReturn())
                 return result;
@@ -53,26 +65,26 @@ partial class UIElementHelper
             case 3:
                 {
                     RenderResult result1, result2, result3;
-                    result1 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), information);
-                    result2 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), information);
-                    result3 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2), information);
+                    result1 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), context, information);
+                    result2 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), context, information);
+                    result3 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 2), context, information);
                     return (result | result1) | (result2 | result3);
                 }
             case 2:
                 {
                     RenderResult result1, result2;
-                    result1 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), information);
-                    result2 = RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), information);
+                    result1 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), context, information);
+                    result2 = RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i + 1), context, information);
                     return result | (result1 | result2);
                 }
             case 1:
-                return result | RenderElement(context, UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), information);
+                return result | RenderElement(UnsafeHelper.AddTypedOffsetAsReadOnly(in elementArrayRef, i), context, information);
         }
         return result;
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static RenderResult RenderElement(in RegionalRenderingContext context, UIElement? element, in RenderInformation information)
+    public static RenderResult RenderElement(UIElement? element, in RegionalRenderingContext context, in RenderInformation information)
     {
         if (element is null)
             goto Tail;
@@ -94,7 +106,7 @@ partial class UIElementHelper
                 if (element is IRenderWindow window)
                     return window.RenderPage(elementContext.WithEmptyDirtyCollector(), information with { IgnoreNeedRefresh = true });
                 else
-                    return RenderChildren(elementContext.WithEmptyDirtyCollector(), container, information with { IgnoreNeedRefresh = true });
+                    return RenderChildren(container, elementContext.WithEmptyDirtyCollector(), information with { IgnoreNeedRefresh = true });
             }
         }
         else
@@ -111,7 +123,7 @@ partial class UIElementHelper
                 result = (RenderResult)MathHelper.Max((uint)result,
                     element is IRenderWindow window ?
                         (uint)window.RenderPage(elementContext, information) :
-                        (uint)RenderChildren(elementContext, container, information));
+                        (uint)RenderChildren(container, elementContext, information));
             }
             return result;
         }

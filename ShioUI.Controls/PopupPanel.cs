@@ -20,7 +20,7 @@ public sealed partial class PopupPanel : PopupElementBase, IElementContainer, IC
     }
 
     protected override void ApplyThemeCore(in ApplyThemeInformation information) 
-        => UIElementHelper.ApplyThemeToElement(information, _collection.Value);
+        => UIElementHelper.ApplyThemeToElement(_collection.Value, information);
 
     protected override bool RenderCore(in RegionalRenderingContext context) => true;
 

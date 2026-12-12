@@ -46,7 +46,7 @@ public sealed partial class Group : UIElement, IAppendableElementContainer
         else
             UIElementHelper.ApplyThemeBrush(provider, ref _backBrush, _backBrushName, themePrefix); 
         
-        UIElementHelper.ApplyThemeToElements(information, _children);
+        UIElementHelper.ApplyThemeToElements(_children, information);
     }
 
     protected override bool RenderCore(in RegionalRenderingContext context)

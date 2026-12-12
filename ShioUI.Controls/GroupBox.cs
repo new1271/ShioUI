@@ -119,7 +119,7 @@ public sealed partial class GroupBox : UIElement, IAppendableElementContainer
         IThemeResourceProvider provider = information.ResourceProvider;
 
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
-        UIElementHelper.ApplyThemeToElements(information, _children);
+        UIElementHelper.ApplyThemeToElements(_children, information);
         string fontName = provider.FontName;
         _fontName = fontName;
         _titleHeight = MathI.Ceiling(FontHeightHelper.GetFontHeight(fontName, UIConstants.DefaultFontSize));

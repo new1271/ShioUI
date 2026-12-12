@@ -30,7 +30,7 @@ public sealed partial class PopupContainer : PopupElementBase, IAppendableElemen
     protected override void ApplyThemeCore(in ApplyThemeInformation information)
     {
         UIElementHelper.ApplyThemeBrushesUnsafe(information.ResourceProvider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
-        UIElementHelper.ApplyThemeToElements(information, _children);
+        UIElementHelper.ApplyThemeToElements(_children, information);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

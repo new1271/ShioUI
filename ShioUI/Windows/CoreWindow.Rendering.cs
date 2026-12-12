@@ -586,20 +586,20 @@ partial class CoreWindow : IRenderable, IRenderWindow
     protected virtual void ApplyThemeToAllElements(in ApplyThemeInformation information)
     {
         using CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope();
-        UIElementHelper.ApplyThemeToElementsUnsafe(information, in scope.GetReferenceOfFirstElement(), scope.Count);
+        UIElementHelper.ApplyThemeToElementsUnsafe(in scope.GetReferenceOfFirstElement(), scope.Count, information);
     }
 
     protected virtual void ApplyThemeToActiveElementsIfNeeded(in ApplyThemeInformation information)
     {
         using CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope();
-        UIElementHelper.ApplyThemeToElementsIfNeededUnsafe(information, in scope.GetReferenceOfFirstElement(), scope.Count);
+        UIElementHelper.ApplyThemeToElementsIfNeededUnsafe(in scope.GetReferenceOfFirstElement(), scope.Count, information);
     }
 
     private void ApplyThemeToOverlayElement(in ApplyThemeInformation information) 
-        => UIElementHelper.ApplyThemeToElement(information, GetOverlayElement());
+        => UIElementHelper.ApplyThemeToElement(GetOverlayElement(), information);
 
     private void ApplyThemeToOverlayElementIfNeeded(in ApplyThemeInformation information)
-        => UIElementHelper.ApplyThemeToElementIfNeeded(information, GetOverlayElement());
+        => UIElementHelper.ApplyThemeToElementIfNeeded(GetOverlayElement(), information);
 
     public virtual Point PageToWindow(Point point) => GraphicsUtils.PointToPage(PageLocation, point);
 
@@ -1072,12 +1072,12 @@ partial class CoreWindow : IRenderable, IRenderWindow
 
         RenderResult result;
         using (CacheStore<UIElement?>.Scope scope = EnterActiveElementsCacheScope())
-            result = UIElementHelper.RenderElementsUnsafe(context,
-                in scope.GetReferenceOfFirstElement(), scope.Count,
+            result = UIElementHelper.RenderElementsUnsafe(in scope.GetReferenceOfFirstElement(),
+                scope.Count, context,
                 data.CreateRenderInformation(force));
         if (result.ShouldImmediatelyReturn())
             return result;
-        return result | UIElementHelper.RenderElement(context, _overlayElement, data.CreateRenderInformation(ignoreNeedRefresh: force || context.HasAnyDirtyArea()));
+        return result | UIElementHelper.RenderElement(_overlayElement, context, data.CreateRenderInformation(ignoreNeedRefresh: force || context.HasAnyDirtyArea()));
     }
 
     protected virtual void ClearDCForTitle(D2D1DeviceContext deviceContext)
