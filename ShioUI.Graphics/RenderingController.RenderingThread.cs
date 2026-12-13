@@ -51,16 +51,14 @@ partial class RenderingController
             IntPtr handle = Atomics.Read(ref _renderingWaitingHandle);
             if (handle == IntPtr.Zero)
                 return;
+
             ref ReaderWriterLockTiny handleLock = ref _renderingWaitingHandleLock;
-            handleLock.EnterReaderLock(out bool spinned);
+            handleLock.EnterReaderLock();
             try
             {
-                if (spinned)
-                {
-                    handle = Atomics.Read(ref _renderingWaitingHandle);
-                    if (handle == IntPtr.Zero)
-                        return;
-                }
+                handle = Atomics.Read(ref _renderingWaitingHandle);
+                if (handle == IntPtr.Zero)
+                    return;
 
                 NativeMethods.SetWaitingHandle(handle);
             }
@@ -78,15 +76,12 @@ partial class RenderingController
                 return;
 
             ref ReaderWriterLockTiny handleLock = ref _renderingWaitingHandleLock;
-            handleLock.EnterReaderLock(out bool spinned);
+            handleLock.EnterReaderLock();
             try
             {
-                if (spinned)
-                {
-                    handle = Atomics.Read(ref _renderingWaitingHandle);
-                    if (handle == IntPtr.Zero)
-                        return;
-                }
+                handle = Atomics.Read(ref _renderingWaitingHandle);
+                if (handle == IntPtr.Zero)
+                    return;
 
                 NativeMethods.ResetWaitingHandle(handle);
             }
@@ -169,15 +164,12 @@ partial class RenderingController
             if (handle == IntPtr.Zero)
                 return true;
             ref ReaderWriterLockTiny handleLock = ref _exitTriggerHandleLock;
-            handleLock.EnterReaderLock(out bool spinned);
+            handleLock.EnterReaderLock();
             try
             {
-                if (spinned)
-                {
-                    handle = Atomics.Read(ref _exitTriggerHandle);
-                    if (handle == IntPtr.Zero)
-                        return true;
-                }
+                handle = Atomics.Read(ref _exitTriggerHandle);
+                if (handle == IntPtr.Zero)
+                    return true;
 
                 return NativeMethods.WaitForWaitingHandle(handle, (uint)millisecondsTimeout);
             }
