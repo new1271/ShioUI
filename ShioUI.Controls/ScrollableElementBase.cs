@@ -25,7 +25,7 @@ using ShioUI.Utils;
 namespace ShioUI.Controls;
 
 public abstract partial class ScrollableElementBase : UIElement,
-    IMouseInteractHandler, IMouseMoveHandler, IGlobalMouseMoveHandler, IMouseScrollHandler
+    IMouseInteractHandler, IMouseTrackHandler, IGlobalMouseTrackHandler, IMouseScrollHandler
 {
     protected const string DefaultPrefixForScrollBar = "app.scrollBar";
 
@@ -447,9 +447,10 @@ public abstract partial class ScrollableElementBase : UIElement,
 
     void IMouseInteractHandler.OnMouseDown(ref HandleableMouseEventArgs args) => OnMouseDown(ref args);
     void IMouseInteractHandler.OnMouseUp(in MouseEventArgs args) => OnMouseUp(in args);
-    void IMouseMoveHandler.OnMouseMove(in MouseEventArgs args) => OnMouseMove(in args);
+    void IMouseTrackHandler.OnMouseMove(in MouseEventArgs args) => OnMouseMove(in args);
+    void IMouseTrackHandler.OnMouseLeave(in MouseEventArgs args) => OnMouseLeave(in args);
     void IMouseScrollHandler.OnMouseScroll(ref HandleableMouseEventArgs args) => OnMouseScroll(ref args);
-    void IGlobalMouseMoveHandler.OnMouseMoveGlobally(in MouseEventArgs args) => OnMouseMoveGlobally(in args);
+    void IGlobalMouseTrackHandler.OnMouseMoveGlobally(in MouseEventArgs args) => OnMouseMoveGlobally(in args);
 
     protected virtual void OnMouseDown(ref HandleableMouseEventArgs args)
     {
@@ -530,54 +531,48 @@ public abstract partial class ScrollableElementBase : UIElement,
         bool updateScrollBar = false;
         if (_scrollButtonState != ButtonTriState.Pressed)
         {
-            ButtonTriState newState;
-            if (_scrollBarScrollButtonBounds.Contains(args.Location))
-            {
-                newState = ButtonTriState.Hovered;
-            }
-            else
-            {
-                newState = ButtonTriState.None;
-            }
-            if (_scrollButtonState != newState)
-            {
-                _scrollButtonState = newState;
+            ButtonTriState newState = _scrollBarScrollButtonBounds.Contains(args.Location) ? ButtonTriState.Hovered : ButtonTriState.None;
+            if (Cells.Exchange(ref _scrollButtonState, newState) != newState)
                 updateScrollBar = true;
-            }
         }
         if (_scrollUpButtonState != ButtonTriState.Pressed)
         {
-            ButtonTriState newState;
-            if (_scrollBarUpButtonBounds.Contains(args.Location))
-            {
-                newState = ButtonTriState.Hovered;
-            }
-            else
-            {
-                newState = ButtonTriState.None;
-            }
-            if (_scrollUpButtonState != newState)
-            {
-                _scrollUpButtonState = newState;
+            ButtonTriState newState = _scrollBarUpButtonBounds.Contains(args.Location) ? ButtonTriState.Hovered : ButtonTriState.None;
+            if (Cells.Exchange(ref _scrollUpButtonState, newState) != newState)
                 updateScrollBar = true;
-            }
         }
         if (_scrollDownButtonState != ButtonTriState.Pressed)
         {
-            ButtonTriState newState;
-            if (_scrollBarDownButtonBounds.Contains(args.Location))
-            {
-                newState = ButtonTriState.Hovered;
-            }
-            else
-            {
-                newState = ButtonTriState.None;
-            }
-            if (_scrollDownButtonState != newState)
-            {
-                _scrollDownButtonState = newState;
+            ButtonTriState newState = _scrollBarDownButtonBounds.Contains(args.Location) ? ButtonTriState.Hovered : ButtonTriState.None;
+            if (Cells.Exchange(ref _scrollDownButtonState, newState) != newState)
                 updateScrollBar = true;
-            }
+        }
+        if (updateScrollBar)
+            Update(ScrollableElementUpdateFlags.ScrollBar);
+    }
+
+    protected virtual void OnMouseLeave(in MouseEventArgs args)
+    {
+        if (!Enabled || !_hasScrollBar)
+            return;
+
+        const ButtonTriState NewState = ButtonTriState.None;
+
+        bool updateScrollBar = false;
+        if (_scrollButtonState != ButtonTriState.Pressed)
+        {
+            if (Cells.Exchange(ref _scrollButtonState, NewState) != NewState)
+                updateScrollBar = true;
+        }
+        if (_scrollUpButtonState != ButtonTriState.Pressed)
+        {
+            if (Cells.Exchange(ref _scrollDownButtonState, NewState) != NewState)
+                updateScrollBar = true;
+        }
+        if (_scrollDownButtonState != ButtonTriState.Pressed)
+        {
+            if (Cells.Exchange(ref _scrollDownButtonState, NewState) != NewState)
+                updateScrollBar = true;
         }
         if (updateScrollBar)
             Update(ScrollableElementUpdateFlags.ScrollBar);

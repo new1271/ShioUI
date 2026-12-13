@@ -128,7 +128,7 @@ partial class UIElementHelper
         return;
 
     Contains:
-        if (element is IMouseMoveHandler handler)
+        if (element is IMouseTrackHandler handler)
             handler.OnMouseMove(new MouseEventArgs(element.PageToLocal(args.Location), args.Buttons, args.Delta));
         if (element is ICursorStateHandler predicator)
             data.CursorType = predicator.Cursor;
@@ -136,7 +136,7 @@ partial class UIElementHelper
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static void DoGlobalEvent(UIElement element, in MouseEventArgs args)
         {
-            if (element is IGlobalMouseMoveHandler globalHandler)
+            if (element is IGlobalMouseTrackHandler globalHandler)
                 globalHandler.OnMouseMoveGlobally(in args);
         }
     }

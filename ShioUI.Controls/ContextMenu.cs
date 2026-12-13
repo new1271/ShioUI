@@ -18,7 +18,7 @@ using ShioUI.Utils;
 
 namespace ShioUI.Controls;
 
-public sealed partial class ContextMenu : PopupElementBase, ICheckableDisposable, IGlobalMouseMoveHandler, IKeyboardInteractHandler
+public sealed partial class ContextMenu : PopupElementBase, ICheckableDisposable, IGlobalMouseTrackHandler, IKeyboardInteractHandler
 {
     private static readonly string[] _brushNames = new string[(int)Brush._Last]
     {
@@ -187,7 +187,7 @@ public sealed partial class ContextMenu : PopupElementBase, ICheckableDisposable
         }
     }
 
-    void IGlobalMouseMoveHandler.OnMouseMoveGlobally(in MouseEventArgs args)
+    void IGlobalMouseTrackHandler.OnMouseMoveGlobally(in MouseEventArgs args)
     {
         Rectangle bounds = Bounds;
         int hoveredIndex;

@@ -1668,7 +1668,7 @@ partial class CoreWindow : IRenderable, IRenderWindow
             if (elementRef.IsAllocated)
             {
                 object? target = elementRef.Target;
-                if (!ReferenceEquals(element, target) && target is UIElement lastHitElement && target is IMouseMoveHandler handler)
+                if (!ReferenceEquals(element, target) && target is UIElement lastHitElement && target is IMouseTrackHandler handler)
                     DoEvent(lastHitElement, handler, args);
                 elementRef.Target = element;
             }
@@ -1684,15 +1684,15 @@ partial class CoreWindow : IRenderable, IRenderWindow
             if (elementRef.IsAllocated)
             {
                 object? target = elementRef.Target;
-                if (target is UIElement lastHitElement && target is IMouseMoveHandler handler)
+                if (target is UIElement lastHitElement && target is IMouseTrackHandler handler)
                     DoEvent(lastHitElement, handler, args);
                 elementRef.Target = null;
             }
         }
 
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        void DoEvent(UIElement element, IMouseMoveHandler handler, in MouseEventArgs args)
-            => handler.OnMouseMove(new MouseEventArgs(
+        void DoEvent(UIElement element, IMouseTrackHandler handler, in MouseEventArgs args)
+            => handler.OnMouseLeave(new MouseEventArgs(
                 element.PageToLocal(element.GlobalPageToLocalPage(WindowToPage(args.Location))),
                 args.Buttons,
                 args.Delta

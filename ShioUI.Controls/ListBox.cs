@@ -154,10 +154,10 @@ public sealed partial class ListBox : ScrollableElementBase
     }
 
     protected override void ApplyThemeCore(in ApplyThemeInformation information)
-	{
-		IThemeResourceProvider provider = information.ResourceProvider;
+    {
+        IThemeResourceProvider provider = information.ResourceProvider;
 
-		base.ApplyThemeCore(information);
+        base.ApplyThemeCore(information);
         string fontName = provider.FontName;
         _fontName = fontName;
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, ThemePrefix, (nuint)Brush._Last);
@@ -361,11 +361,7 @@ public sealed partial class ListBox : ScrollableElementBase
         base.OnMouseMove(args);
         if (!args.IsInSpecificSize(ContentSize))
         {
-            if (_buttonState != ButtonTriState.None)
-            {
-                _buttonState = ButtonTriState.None;
-                Update();
-            }
+            OnMouseLeaveCore();
             return;
         }
         if (Mode == ListBoxMode.None)
@@ -395,6 +391,20 @@ public sealed partial class ListBox : ScrollableElementBase
         }
         if (changed)
             Update();
+    }
+
+    protected override void OnMouseLeave(in MouseEventArgs args)
+    {
+        base.OnMouseLeave(args);
+
+        OnMouseLeaveCore();
+    }
+
+    private void OnMouseLeaveCore()
+    {
+        if (Cells.Exchange(ref _buttonState, ButtonTriState.None) == ButtonTriState.None)
+            return;
+        Update();
     }
 
     protected override void OnMouseDown(ref HandleableMouseEventArgs args)

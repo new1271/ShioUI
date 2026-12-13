@@ -21,7 +21,7 @@ using ShioUI.Utils;
 
 namespace ShioUI.Controls;
 
-public abstract partial class LabeledToggleControlBase : UIElement, IMouseInteractHandler, IMouseMoveHandler
+public abstract partial class LabeledToggleControlBase : UIElement, IMouseInteractHandler, IMouseTrackHandler
 {
     private readonly LayoutNode?[] _autoLayoutDefinitions = new LayoutNode?[2];
     private readonly bool _isRightSided;
@@ -149,21 +149,23 @@ public abstract partial class LabeledToggleControlBase : UIElement, IMouseIntera
         return true;
     }
 
-    public void OnMouseMove(in MouseEventArgs args)
+    void IMouseTrackHandler.OnMouseMove(in MouseEventArgs args)
     {
-        ButtonTriState oldButtonState = _buttonState;
-        ButtonTriState newButtonState;
-        if (args.IsInSpecificSize(Size))
-            newButtonState = _isPressed ? ButtonTriState.Pressed : ButtonTriState.Hovered;
-        else
-            newButtonState = ButtonTriState.None;
-        if (oldButtonState == newButtonState)
+        ButtonTriState newButtonState = _isPressed ? ButtonTriState.Pressed : ButtonTriState.Hovered;
+        if (Cells.Exchange(ref _buttonState, newButtonState) == newButtonState)
             return;
-        _buttonState = newButtonState;
         Update();
     }
 
-    public void OnMouseDown(ref HandleableMouseEventArgs args)
+    void IMouseTrackHandler.OnMouseLeave(in MouseEventArgs args)
+    {
+        const ButtonTriState NewButtonState = ButtonTriState.None;
+        if (Cells.Exchange(ref _buttonState, NewButtonState) == NewButtonState)
+            return;
+        Update();
+    }
+
+    void IMouseInteractHandler.OnMouseDown(ref HandleableMouseEventArgs args)
     {
         if (_buttonState != ButtonTriState.Hovered || !args.Buttons.HasFlagFast(MouseButtons.LeftButton))
             return;
@@ -174,7 +176,7 @@ public abstract partial class LabeledToggleControlBase : UIElement, IMouseIntera
         State = !State;
     }
 
-    public void OnMouseUp(in MouseEventArgs args)
+    void IMouseInteractHandler.OnMouseUp(in MouseEventArgs args)
     {
         if (!args.Buttons.HasFlagFast(MouseButtons.LeftButton))
             return;

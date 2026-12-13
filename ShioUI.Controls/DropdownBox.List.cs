@@ -240,7 +240,19 @@ partial class DropdownBox
             {
                 selectedIndex = -1;
             }
-            Atomics.Write(ref _selectedIndex, selectedIndex);
+
+            if (Atomics.Exchange(ref _selectedIndex, selectedIndex) == selectedIndex)
+                return;
+            Update(ScrollableElementUpdateFlags.Content);
+        }
+
+        protected override void OnMouseLeave(in MouseEventArgs args)
+        {
+            base.OnMouseLeave(args);
+
+            const int SelectedIndex = -1;
+            if (Atomics.Exchange(ref _selectedIndex, SelectedIndex) == SelectedIndex)
+                return;
             Update(ScrollableElementUpdateFlags.Content);
         }
 

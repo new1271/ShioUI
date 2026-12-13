@@ -25,7 +25,7 @@ using ShioUI.Utils;
 
 namespace ShioUI.Controls;
 
-public sealed partial class DropdownBox : UIElement, IMouseInteractHandler, IMouseMoveHandler
+public sealed partial class DropdownBox : UIElement, IMouseInteractHandler, IMouseTrackHandler
 {
     private static readonly string[] _brushNames = new string[(int)Brush._Last]
     {
@@ -249,7 +249,7 @@ public sealed partial class DropdownBox : UIElement, IMouseInteractHandler, IMou
         Update();
     }
 
-    void IMouseMoveHandler.OnMouseMove(in MouseEventArgs args)
+    void IMouseTrackHandler.OnMouseMove(in MouseEventArgs args)
     {
         if (!Enabled)
             return;
@@ -257,12 +257,6 @@ public sealed partial class DropdownBox : UIElement, IMouseInteractHandler, IMou
         bool newHovered;
         ButtonTriState newButtonState;
         (int width, int height) = Size;
-        if (!args.IsInSpecificSize(width, height))
-        {
-            newButtonState = ButtonTriState.None;
-            newHovered = false;
-            goto Update;
-        }
 
         newHovered = true;
         if (_isPressed)
@@ -279,6 +273,21 @@ public sealed partial class DropdownBox : UIElement, IMouseInteractHandler, IMou
             return;
         _state = newButtonState;
         _isHovered = newHovered;
+        Update();
+    }
+
+    void IMouseTrackHandler.OnMouseLeave(in MouseEventArgs args)
+    {
+        if (!Enabled)
+            return;
+
+        const bool NewHovered = false;
+        const ButtonTriState NewButtonState = ButtonTriState.None;
+
+        if (_state == NewButtonState && _isHovered == NewHovered)
+            return;
+        _state = NewButtonState;
+        _isHovered = NewHovered;
         Update();
     }
 

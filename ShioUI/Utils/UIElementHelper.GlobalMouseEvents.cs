@@ -94,7 +94,7 @@ partial class UIElementHelper
 
             OnGlobalMouseMoveForChildren(container, new MouseEventArgs(innerPageLocation, args.Buttons, args.Delta));
         }
-        if (element is IGlobalMouseMoveHandler globalHandler)
+        if (element is IGlobalMouseTrackHandler globalHandler)
             globalHandler.OnMouseMoveGlobally(in args);
     }
 
