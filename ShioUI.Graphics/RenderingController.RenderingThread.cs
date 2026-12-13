@@ -2,11 +2,12 @@ using System;
 using System.Runtime.ConstrainedExecution;
 using System.Threading;
 
-using ShioUI.Graphics.Internals;
-
-using RiceTea.Core.Native;
-using RiceTea.Core.Windows.Helpers;
 using RiceTea.Core;
+using RiceTea.Core.Native;
+using RiceTea.Core.Threading;
+using RiceTea.Core.Windows.Helpers;
+
+using ShioUI.Graphics.Internals;
 
 namespace ShioUI.Graphics;
 
@@ -20,6 +21,7 @@ partial class RenderingController
         private readonly IFrameWaiter _frameWaiter;
         private readonly Thread _thread;
 
+        private ReaderWriterLockTiny _renderingWaitingHandleLock, _exitTriggerHandleLock;
         private IntPtr _renderingWaitingHandle, _exitTriggerHandle;
         private uint _renderingThreadId;
         private bool _disposed;
@@ -30,6 +32,9 @@ partial class RenderingController
         {
             _controller = controller;
             _frameWaiter = frameWaiter;
+            _renderingWaitingHandleLock = new();
+            _exitTriggerHandleLock = new();
+
             _thread = new Thread(ThreadLoop)
             {
                 IsBackground = true,
@@ -46,8 +51,24 @@ partial class RenderingController
             IntPtr handle = Atomics.Read(ref _renderingWaitingHandle);
             if (handle == IntPtr.Zero)
                 return;
+            ref ReaderWriterLockTiny handleLock = ref _renderingWaitingHandleLock;
+            handleLock.EnterReaderLock(out bool spinned);
+            try
+            {
+                if (spinned)
+                {
+                    handle = Atomics.Read(ref _renderingWaitingHandle);
+                    if (handle == IntPtr.Zero)
+                        return;
+                }
+
+                NativeMethods.SetWaitingHandle(handle);
+            }
+            finally
+            {
+                handleLock.LeaveReaderLock();
+            }
             Thread.MemoryBarrier();
-            NativeMethods.SetWaitingHandle(handle);
         }
 
         public void StartNextWaiting()
@@ -55,7 +76,24 @@ partial class RenderingController
             IntPtr handle = Atomics.Read(ref _renderingWaitingHandle);
             if (handle == IntPtr.Zero)
                 return;
-            NativeMethods.ResetWaitingHandle(handle);
+
+            ref ReaderWriterLockTiny handleLock = ref _renderingWaitingHandleLock;
+            handleLock.EnterReaderLock(out bool spinned);
+            try
+            {
+                if (spinned)
+                {
+                    handle = Atomics.Read(ref _renderingWaitingHandle);
+                    if (handle == IntPtr.Zero)
+                        return;
+                }
+
+                NativeMethods.ResetWaitingHandle(handle);
+            }
+            finally
+            {
+                handleLock.LeaveReaderLock();
+            }
             Thread.MemoryBarrier();
         }
 
@@ -92,25 +130,61 @@ partial class RenderingController
                 finally
                 {
                     Atomics.CompareExchange(ref _renderingWaitingHandle, IntPtr.Zero, renderingWaitingHandle);
-                    NativeMethods.DestroyWaitingHandle(renderingWaitingHandle);
+
+                    ref ReaderWriterLockTiny handleLock = ref _renderingWaitingHandleLock;
+                    handleLock.EnterWriterLock();
+                    try
+                    {
+                        NativeMethods.DestroyWaitingHandle(renderingWaitingHandle);
+                    }
+                    finally
+                    {
+                        handleLock.LeaveWriterLock();
+                    }
                 }
             }
             finally
             {
                 Atomics.CompareExchange(ref _exitTriggerHandle, IntPtr.Zero, exitTriggerHandle);
-                NativeMethods.SetWaitingHandle(exitTriggerHandle);
-                NativeMethods.DestroyWaitingHandle(exitTriggerHandle);
+
+                ref ReaderWriterLockTiny handleLock = ref _exitTriggerHandleLock;
+                handleLock.EnterWriterLock();
+                try
+                {
+                    NativeMethods.SetWaitingHandle(exitTriggerHandle);
+                    NativeMethods.DestroyWaitingHandle(exitTriggerHandle);
+                }
+                finally
+                {
+                    handleLock.LeaveWriterLock();
+                }
             }
         }
 
         public bool WaitForExit(int millisecondsTimeout)
         {
-            if (NativeMethods.GetCurrentThreadId() == Atomics.Read(ref _renderingThreadId))
+            if (NativeMethods.GetCurrentThreadId() == Atomics.Read(ref _renderingThreadId) || millisecondsTimeout < Timeout.Infinite)
                 return false;
             IntPtr handle = Atomics.Read(ref _exitTriggerHandle);
-            if (handle == IntPtr.Zero || millisecondsTimeout < Timeout.Infinite)
+            if (handle == IntPtr.Zero)
                 return true;
-            return NativeMethods.WaitForWaitingHandle(handle, (uint)millisecondsTimeout);
+            ref ReaderWriterLockTiny handleLock = ref _exitTriggerHandleLock;
+            handleLock.EnterReaderLock(out bool spinned);
+            try
+            {
+                if (spinned)
+                {
+                    handle = Atomics.Read(ref _exitTriggerHandle);
+                    if (handle == IntPtr.Zero)
+                        return true;
+                }
+
+                return NativeMethods.WaitForWaitingHandle(handle, (uint)millisecondsTimeout);
+            }
+            finally
+            {
+                handleLock.LeaveReaderLock();
+            }
         }
 
         ~RenderingThread() => DisposeCore();
