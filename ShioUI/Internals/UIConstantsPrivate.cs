@@ -6,8 +6,8 @@ internal static class UIConstantsPrivate
 {
     public const int WizardLeftPadding = 22;
     public const int WizardPadding = UIConstants.ElementMargin;
-    public const int WizardSubtitleLeftMargin = UIConstants.ElementMargin;
-    public const int WizardSubtitleMargin = UIConstants.ElementMarginHalf;
+    public const int WizardDescriptionLeftMargin = UIConstants.ElementMargin;
+    public const int WizardDescriptionMargin = UIConstants.ElementMarginHalf;
     public const int TitleBarHeight = 26;
     public const int TitleBarButtonSizeWidth = 36;
     public const int TitleBarIconSizeHeight = 10;

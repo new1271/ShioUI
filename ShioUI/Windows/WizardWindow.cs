@@ -53,11 +53,11 @@ public abstract class WizardWindow : MultiPageWindow
 
     #region Fields
     private readonly D2D1Brush[] _brushes = new D2D1Brush[(int)Brush._Last];
-    private DWriteTextLayout? _titleLayout, _titleDescriptionLayout;
+    private DWriteTextLayout? _headingLayout, _headingDescriptionLayout;
     private string _heading = string.Empty, _headingDescription = string.Empty;
     private long _updateFlags = -1L;
     private D2D1ColorF _wizardBaseColor;
-    private Point _titleLocation, _titleDescriptionLocation;
+    private Point _headingLocation, _headingDescriptionLocation;
     private Rectangle _widePageBounds;
     #endregion
 
@@ -112,8 +112,8 @@ public abstract class WizardWindow : MultiPageWindow
         base.ApplyThemeCore(provider);
         UIElementHelper.ApplyThemeBrushesUnsafe(provider, _brushes, _brushNames, (nuint)Brush._Last);
         _wizardBaseColor = provider.TryGetColor(ThemeConstants.WizardWindowBaseColor, out D2D1ColorF color) ? color : default;
-        DisposeHelper.SwapDisposeAtomic(ref _titleLayout, null);
-        DisposeHelper.SwapDisposeAtomic(ref _titleDescriptionLayout, null);
+        DisposeHelper.SwapDisposeAtomic(ref _headingLayout, null);
+        DisposeHelper.SwapDisposeAtomic(ref _headingDescriptionLayout, null);
         Interlocked.Exchange(ref _updateFlags, -1L);
     }
 
@@ -125,8 +125,8 @@ public abstract class WizardWindow : MultiPageWindow
 
     private void GetLayouts(UpdateFlags flags, out DWriteTextLayout? titleLayout, out DWriteTextLayout? titleDescriptionLayout)
     {
-        titleLayout = Interlocked.Exchange(ref _titleLayout, null);
-        titleDescriptionLayout = Interlocked.Exchange(ref _titleDescriptionLayout, null);
+        titleLayout = Interlocked.Exchange(ref _headingLayout, null);
+        titleDescriptionLayout = Interlocked.Exchange(ref _headingDescriptionLayout, null);
         if ((flags & UpdateFlags.UpdateCaption) == UpdateFlags.UpdateCaption)
         {
             DWriteFactory factory = SharedResources.DWriteFactory;
@@ -161,7 +161,7 @@ public abstract class WizardWindow : MultiPageWindow
         UpdateFlags flags = (UpdateFlags)Interlocked.Exchange(ref _updateFlags, 0L);
         if (flags == 0L && !force)
             return;
-        GetLayouts(flags, out DWriteTextLayout? titleLayout, out DWriteTextLayout? titleDescriptionLayout);
+        GetLayouts(flags, out DWriteTextLayout? headingLayout, out DWriteTextLayout? headingDescriptionLayout);
         ref D2D1Brush brushesRef = ref UnsafeHelper.GetArrayDataReference(_brushes);
         Rect rect = _widePageBounds;
         if (ActualWindowMaterial == WindowMaterial.Integrated)
@@ -172,17 +172,17 @@ public abstract class WizardWindow : MultiPageWindow
         using (RenderingClipScope scope = RenderingClipScope.Enter(deviceContext, RenderingHelper.RoundInPixel(rect, dpiScaleFactor)))
         {
             ClearDC(deviceContext);
-            if (titleLayout is not null)
+            if (headingLayout is not null)
             {
-                deviceContext.DrawTextLayout(_titleLocation, titleLayout,
+                deviceContext.DrawTextLayout(_headingLocation, headingLayout,
                     UnsafeHelper.AddTypedOffset(ref brushesRef, (nuint)Brush.WizardTitleBrush), D2D1DrawTextOptions.None);
-                DisposeHelper.NullSwapOrDispose(ref _titleLayout, titleLayout);
+                DisposeHelper.NullSwapOrDispose(ref _headingLayout, headingLayout);
             }
-            if (titleDescriptionLayout is not null)
+            if (headingDescriptionLayout is not null)
             {
-                deviceContext.DrawTextLayout(_titleDescriptionLocation, titleDescriptionLayout,
+                deviceContext.DrawTextLayout(_headingDescriptionLocation, headingDescriptionLayout,
                     UnsafeHelper.AddTypedOffset(ref brushesRef, (nuint)Brush.WizardTitleDescriptionBrush), D2D1DrawTextOptions.None);
-                DisposeHelper.NullSwapOrDispose(ref _titleDescriptionLayout, titleDescriptionLayout);
+                DisposeHelper.NullSwapOrDispose(ref _headingDescriptionLayout, headingDescriptionLayout);
             }
             collector.MarkAsDirty(scope.ClipRect);
         }
@@ -204,22 +204,22 @@ public abstract class WizardWindow : MultiPageWindow
             pageBounds.Y + UIConstantsPrivate.WizardPadding,
             pageBounds.Right - UIConstantsPrivate.WizardPadding,
             pageBounds.Bottom - UIConstantsPrivate.WizardPadding);
-        _titleLocation = pageRect.Location;
-        GetLayouts((UpdateFlags)Interlocked.Exchange(ref _updateFlags, 0L), out DWriteTextLayout? titleLayout, out DWriteTextLayout? titleDescriptionLayout);
-        if (titleLayout is not null)
+        _headingLocation = pageRect.Location;
+        GetLayouts((UpdateFlags)Interlocked.Exchange(ref _updateFlags, 0L), out DWriteTextLayout? headingLayout, out DWriteTextLayout? headingDescriptionLayout);
+        if (headingLayout is not null)
         {
-            titleLayout.MaxWidth = pageRect.Width;
-            int descriptionLocY = MathI.Ceiling(pageRect.Y + titleLayout.GetMetrics().Height + UIConstantsPrivate.WizardSubtitleMargin);
-            if (titleDescriptionLayout is null)
+            headingLayout.MaxWidth = pageRect.Width;
+            int descriptionLocY = MathI.Ceiling(pageRect.Y + headingLayout.GetMetrics().Height + UIConstantsPrivate.WizardDescriptionMargin);
+            if (headingDescriptionLayout is null)
                 pageRect.Y = descriptionLocY;
             else
             {
-                _titleDescriptionLocation = new Point(pageRect.X + UIConstantsPrivate.WizardSubtitleLeftMargin, descriptionLocY);
-                titleDescriptionLayout.MaxWidth = pageRect.Width - UIConstantsPrivate.WizardSubtitleLeftMargin;
-                pageRect.Y = descriptionLocY + MathI.Ceiling(titleDescriptionLayout.GetMetrics().Height);
-                DisposeHelper.NullSwapOrDispose(ref _titleDescriptionLayout, titleDescriptionLayout);
+                _headingDescriptionLocation = new Point(pageRect.X + UIConstantsPrivate.WizardDescriptionLeftMargin, descriptionLocY);
+                headingDescriptionLayout.MaxWidth = pageRect.Width - UIConstantsPrivate.WizardDescriptionLeftMargin;
+                pageRect.Y = descriptionLocY + MathI.Ceiling(headingDescriptionLayout.GetMetrics().Height);
+                DisposeHelper.NullSwapOrDispose(ref _headingDescriptionLayout, headingDescriptionLayout);
             }
-            DisposeHelper.NullSwapOrDispose(ref _titleLayout, titleLayout);
+            DisposeHelper.NullSwapOrDispose(ref _headingLayout, headingLayout);
         }
         pageBounds = (Rectangle)pageRect;
 
@@ -268,8 +268,8 @@ public abstract class WizardWindow : MultiPageWindow
         base.DisposeCore(disposing);
         if (disposing)
         {
-            DisposeHelper.SwapDisposeAtomic(ref _titleLayout);
-            DisposeHelper.SwapDisposeAtomic(ref _titleDescriptionLayout);
+            DisposeHelper.SwapDisposeAtomic(ref _headingLayout);
+            DisposeHelper.SwapDisposeAtomic(ref _headingDescriptionLayout);
             DisposeHelper.DisposeAllUnsafe(in UnsafeHelper.GetArrayDataReference(_brushes), (nuint)Brush._Last);
         }
         SequenceHelper.Clear(_brushes);
