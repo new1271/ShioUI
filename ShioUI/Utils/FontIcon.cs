@@ -33,6 +33,7 @@ public sealed class FontIcon : IDisposable
         _size = size;
     }
 
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static DWriteTextLayout CreateLayoutFitInSize(string fontName, DWriteFontWeight fontWeight, DWriteFontStyle fontStyle,
         uint unicodeValue, SizeF size, out SizeF offset)
     {
