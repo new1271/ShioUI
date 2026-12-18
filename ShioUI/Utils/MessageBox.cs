@@ -11,39 +11,35 @@ public static class MessageBox
 {
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DialogResult Show(string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.Invoke(ShowInternal, text, caption, flags);
+        => WindowMessageLoop.Invoke(ShowCore, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DialogResult Show(NativeWindow owner, string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.Invoke(ShowInternal, owner, (text, caption), flags);
+        => WindowMessageLoop.Invoke(ShowCore, owner, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DialogResult Show(IntPtr owner, string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.Invoke(ShowInternal, owner, (text, caption), flags);
+        => WindowMessageLoop.Invoke(ShowCore, owner, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<DialogResult> ShowAsync(string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.InvokeTaskAsync(ShowInternal, text, caption, flags);
+        => WindowMessageLoop.InvokeTaskAsync(ShowCore, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<DialogResult> ShowAsync(NativeWindow owner, string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.InvokeTaskAsync(ShowInternal, owner, (text, caption), flags);
+        => WindowMessageLoop.InvokeTaskAsync(ShowCore, owner, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Task<DialogResult> ShowAsync(IntPtr owner, string text, string caption, MessageBoxFlags flags = MessageBoxFlags.Ok)
-        => WindowMessageLoop.InvokeTaskAsync(ShowInternal, owner, (text, caption), flags);
+        => WindowMessageLoop.InvokeTaskAsync(ShowCore, owner, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static unsafe DialogResult ShowInternal(string text, string caption, MessageBoxFlags flags)
+    private static DialogResult ShowCore(string text, string caption, MessageBoxFlags flags)
         => ShowCore(IntPtr.Zero, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static unsafe DialogResult ShowInternal(NativeWindow owner, (string text, string caption) tuple, MessageBoxFlags flags)
-        => ShowCore(owner.Handle, tuple.text, tuple.caption, flags);
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static unsafe DialogResult ShowInternal(IntPtr owner, (string text, string caption) tuple, MessageBoxFlags flags)
-        => ShowCore(owner, tuple.text, tuple.caption, flags);
+    private static DialogResult ShowCore(NativeWindow owner, string text, string caption, MessageBoxFlags flags)
+        => ShowCore(owner.Handle, text, caption, flags);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static unsafe DialogResult ShowCore(IntPtr owner, string text, string caption, MessageBoxFlags flags)
