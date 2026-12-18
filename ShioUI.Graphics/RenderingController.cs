@@ -165,7 +165,7 @@ public sealed partial class RenderingController : CriticalFinalizerObject, IDisp
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public void SetSystemBoosting(bool boost)
     {
-        nuint value = UnsafeHelper.Negate(MathHelper.BooleanToNativeUnsigned(boost));
+        nuint value = MathHelper.BooleanToNativeUnsigned(boost);
         if (Atomics.Exchange(ref _isSystemBoosting, value) == value)
             return;
         DelayedSystemBooster booster = DelayedSystemBooster.Instance;

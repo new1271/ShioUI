@@ -33,8 +33,9 @@ public static unsafe partial class WindowMessageLoop
     private static readonly CacheStore<IWindowMessageFilter> _windowMessageFilterStore = CacheStore.Create(ArrayPool<IWindowMessageFilter>.Shared, _windowMessageFilters);
 
     private static NativeWindow? _mainWindow;
+    private static nuint _invokeBarrier;
     private static ulong _windowMessageFiltersUpdateCounter;
-    private static uint _invokeBarrier, _threadIdForMessageLoop;
+    private static uint _threadIdForMessageLoop;
     private static bool _isFirstTimeStart = true;
 
     public static event MessageLoopExceptionEventHandler? ExceptionCaught;

@@ -10,8 +10,6 @@ namespace ShioUI;
 
 partial class WindowMessageLoop
 {
-    private static nuint _postInvokeResult = UnsafeHelper.GetMaxValue<nuint>();
-
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static bool TryPostInvokeClosure(uint threadId, IInvokeClosure closure)
     {
@@ -22,22 +20,19 @@ partial class WindowMessageLoop
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool TryPostInvokeMessage(uint threadId)
     {
-        bool result;
-
-        if (MathHelper.ToBooleanUnsafe(Atomics.CompareExchange(ref _invokeBarrier, Booleans.TrueInt, Booleans.FalseInt)))
+        if (Atomics.CompareExchange(ref _invokeBarrier, 1, 0) != 0)
         {
-            nuint lastResult = Atomics.Read(ref _postInvokeResult);
-            if (lastResult <= Booleans.TrueNativeUnsigned)
-                return MathHelper.ToBooleanUnsafe(lastResult);
-
-            result = User32.PostThreadMessageW(threadId, CustomWindowMessages.ShioUI_WindowInvoke, 0, 0);
-            Atomics.CompareExchange(ref _postInvokeResult, MathHelper.BooleanToNativeUnsigned(result), lastResult);
-            return result;
+            DebugHelper.WriteLine("Duplicate Invoke call!");
+            return Atomics.Read(ref _threadIdForMessageLoop) == threadId;
         }
-        Atomics.Write(ref _postInvokeResult, UnsafeHelper.GetMaxValue<nuint>());
-        result = User32.PostThreadMessageW(threadId, CustomWindowMessages.ShioUI_WindowInvoke, 0, 0);
-        Atomics.Write(ref _postInvokeResult, MathHelper.BooleanToNativeUnsigned(result));
-        return result;
+        try
+        {
+            return User32.PostThreadMessageW(threadId, CustomWindowMessages.ShioUI_WindowInvoke, 0, 0);
+        }
+        finally
+        {
+            Atomics.Write(ref _invokeBarrier, 0);
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

@@ -8,6 +8,8 @@ using ShioUI.Windows;
 
 using RiceTea.Core;
 using RiceTea.Core.Threading;
+using RiceTea.Core.Helpers;
+
 
 #if NET472_OR_GREATER
 using RiceTea.Core.Extensions;
@@ -50,7 +52,6 @@ partial class WindowMessageLoop
 
         public void ProcessAllInvoke()
         {
-            Atomics.Write(ref _invokeBarrier, Booleans.FalseInt);
             if (Atomics.CompareExchange(ref _readBarrier, Booleans.TrueInt, Booleans.FalseInt) != Booleans.FalseInt)
             {
                 ProcessAllInvoke_InInvokeCall();
@@ -75,7 +76,7 @@ partial class WindowMessageLoop
             {
                 _currentProcessingQueue = null;
                 Monitor.Exit(queue);
-                Interlocked.Exchange(ref _readBarrier, Booleans.FalseInt);
+                Atomics.Write(ref _readBarrier, Booleans.FalseInt);
             }
         }
 
